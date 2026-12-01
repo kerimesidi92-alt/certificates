@@ -20,4 +20,5 @@ Object.assign(window.XBG3,{"x369": "themes/p4/x369.webp","x370": "themes/p4/x370
 
 
 
-window.XTG={"ir01": "cpt", "ir02": "cpt", "ir03": "cpt", "ir04": "cpt", "ir05": "cpt", "ir06": "cpt", "fz01": "flw", "fz02": "flw", "fz03": "flw", "fz04": "flw", "fz05": "flw", "fz06": "flw", "rm01": "ram", "rm02": "ram", "fc01": "fcd", "fc02": "fcd", "fc03": "fcd"};
+
+window.XTG={"ir01": "cpt", "ir02": "cpt", "ir03": "cpt", "ir04": "cpt", "ir05": "cpt", "ir06": "cpt", "fz01": "flw", "fz02": "flw", "fz03": "flw", "fz04": "flw", "fz05": "flw", "fz06": "flw", "rm01": "ram", "rm02": "ram", "fc01": "fcd", "fcf01": "fcd", "fcf02": "fcd", "fcf03": "fcd", "fcf04": "fcd", "fcf05": "fcd", "fcf06": "fcd", "fcf07": "fcd", "fcf08": "fcd", "fcf09": "fcd", "fcf10": "fcd", "fcf11": "fcd", "fcf12": "fcd", "fcf13": "fcd", "fcf14": "fcd", "fcf15": "fcd", "fcf16": "fcd", "fcf17": "fcd", "fcf18": "fcd", "fcf19": "fcd", "fcf20": "fcd", "fcf21": "fcd", "fcf22": "fcd", "fcf23": "fcd", "fcr01": "fcd", "fcr02": "fcd", "fcr03": "fcd", "fcr04": "fcd", "fcr05": "fcd", "fcr06": "fcd", "fcr07": "fcd", "fcr08": "fcd", "fcr09": "fcd", "fcr10": "fcd", "fcr11": "fcd", "fcr12": "fcd", "fcr13": "fcd", "fcr14": "fcd", "fcr15": "fcd", "fcr16": "fcd", "fcr17": "fcd", "fcr18": "fcd", "fcr19": "fcd", "fcr20": "fcd", "fcr21": "fcd", "fcr22": "fcd", "fcr23": "fcd"};
