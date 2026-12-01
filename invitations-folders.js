@@ -29,3 +29,4 @@ Object.assign(window.XTG,{"rm03":"ram", "rm04":"ram", "rm05":"ram", "rm06":"ram"
 Object.assign(window.XFL,{"51_ram-blue2":{"w":941,"h":1331,"d":"cert/lib/ram/ram-blue2.webp","t":"cert/lib/ram/t/ram-blue2.webp"}});
 
 Object.assign(window.XBG3,{"x400": "themes/p4/x400.webp", "x401": "themes/p4/x401.webp", "x402": "themes/p4/x402.webp", "x403": "themes/p4/x403.webp"});Object.assign(window.XTB,{"x400": "themes/p4/t/x400.webp", "x401": "themes/p4/t/x401.webp", "x402": "themes/p4/t/x402.webp", "x403": "themes/p4/t/x403.webp"});
+Object.assign(window.XBG3,{x404:'themes/p4/x404.webp',x405:'themes/p4/x405.webp',x406:'themes/p4/x406.webp'});Object.assign(window.XTB,{x404:'themes/p4/t/x404.webp',x405:'themes/p4/t/x405.webp',x406:'themes/p4/t/x406.webp'});
