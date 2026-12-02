@@ -484,7 +484,7 @@ window.APP_CONFIG={
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
 
-<script src="invitations-folders.js?v=26"></script>
+<script src="invitations-folders.js?v=27"></script>
 <script>(function(){var sx=0,sy=0,mv=0,tm=0;var d=document;
 d.addEventListener('touchstart',function(e){var t=e.touches[0];if(!t)return;sx=t.clientX;sy=t.clientY;mv=0;clearTimeout(tm);},{capture:true,passive:true});
 d.addEventListener('touchmove',function(e){var t=e.touches[0];if(t&&(Math.abs(t.clientX-sx)>8||Math.abs(t.clientY-sy)>8))mv=1;},{capture:true,passive:true});
@@ -2236,7 +2236,7 @@ document.addEventListener('click',function(e){
   el=e.target.closest('[data-mgcolreset]');if(el){mgInit().col={};buildCtl();return;}
   el=e.target.closest('[data-mgop]');if(el){var k0=el.dataset.mgop,v0=el.dataset.v;mgOp(k0,k0==='mv'?v0.split(',').map(Number):(k0==='sc'?+v0:null));return;}
   el=e.target.closest('[data-ogrp]');if(el){if(el.dataset.ogrp==='_mono'){monoOpen();return;}if(el.dataset.ogrp==='_cal'){dsgOpen('cal');return;}if(el.dataset.ogrp==='_col'){dsgOpen('col');return;}OGRP=el.dataset.ogrp;buildCtl();return;}
-  el=e.target.closest('[data-tgrp]');if(el){TGRP=el.dataset.tgrp;buildCtl();return;}
+  el=e.target.closest('[data-tgrp]');if(el){var __y0=window.scrollY;TGRP=el.dataset.tgrp;buildCtl();if(Math.abs(window.scrollY-__y0)>2||document.documentElement.scrollHeight-innerHeight<__y0){var __g=document.querySelector('.gh');if(__g)window.scrollTo({top:Math.max(0,__g.getBoundingClientRect().top+window.scrollY-110),behavior:'instant'});}return;}
   el=e.target.closest('[data-paper]');if(el){S.paper=el.dataset.paper;commit();build();return;}
   el=e.target.closest('[data-libcat]');if(el){LIBCAT=el.dataset.libcat;buildCtl();return;}
   el=e.target.closest('[data-asset]');if(el){addAsset(el.dataset.asset);return;}
