@@ -1475,6 +1475,143 @@ function dBind(){const z=$("dz"),cc=$("dzc");let dr=null;
     else if(a==="fold"){DZ.fold=!DZ.fold;dFull();}};
   $("dzm").onclick=ev=>{if(ev.target.id==="dzm")dCloseM();};}
 
+/* ================= شاشة التصميم v2: قطعة قطعة، على طريقة كانفا ================= */
+Object.assign(DZ,{fm:{},fs:{},cur:0,view:null,holes:false,fid:1,bar:null});
+function dSnap(){return JSON.stringify({fs:DZ.fs,els:DZ.els});}
+function dLoad(j){const o=JSON.parse(j);DZ.fs=o.fs||{};DZ.els=o.els;if(!DZ.els.some(e=>e.id===DZ.sel))DZ.sel=null;}
+function dGeo(){const ps=pieces();const polys=ps.flatMap(p=>p.polys);const b=bnd(polys.flatMap(pl=>pl));
+  const ar=r=>{let a=0;for(let i=0;i<r.length;i++){const q=r[(i+1)%r.length];a+=r[i][0]*q[1]-q[0]*r[i][1];}return Math.abs(a/2);};const mx=Math.max(...polys.map(pl=>ar(pl[0])));
+  const keep=polys.filter(pl=>ar(pl[0])>mx*.03);
+  const dO=keep.map(pl=>"M"+pl[0].map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L")+"Z").join("");
+  return{b,w:b.x1-b.x0,h:b.y1-b.y0,d:ps.map(p=>pathD(p.polys)).join(""),dO,folds:ps.flatMap(p=>p.folds)};}
+function dClip(){return DZ.holes?DZ.geo.d:DZ.geo.dO;}
+/* ---- الوجوه: اضغطي على أي وجه فيفتح لوحده ---- */
+function dBarrier(){const g=DZ.geo,k=Math.min(8,1800/Math.max(g.w,g.h)),W=Math.ceil(g.w*k)+6,H=Math.ceil(g.h*k)+6,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  x.fillStyle="#000";x.fillRect(0,0,W,H);x.setTransform(k,0,0,k,3-g.b.x0*k,3-g.b.y0*k);x.fillStyle="#fff";x.fill(new Path2D(dClip()),DZ.holes?"evenodd":"nonzero");
+  x.strokeStyle="#000";x.lineWidth=3.2/k;x.lineCap="butt";x.stroke(new Path2D(dClip()));g.folds.forEach(f=>{x.beginPath();x.moveTo(f[0],f[1]);x.lineTo(f[2],f[3]);x.stroke();});
+  DZ.bar={c,W,H,k,data:x.getImageData(0,0,W,H).data};}
+function dFaceAt(X,Y){const g=DZ.geo;if(!DZ.bar)dBarrier();const B=DZ.bar,px=Math.round((X-g.b.x0)*B.k+3),py=Math.round((Y-g.b.y0)*B.k+3);if(px<0||py<0||px>=B.W||py>=B.H)return 0;
+  for(const id in DZ.fm){const f=DZ.fm[id];if(px>=f.px0&&px<f.px0+f.pw&&py>=f.py0&&py<f.py0+f.ph&&f.m[(py-f.py0)*f.pw+(px-f.px0)])return +id;}
+  const D=B.data,W=B.W,H=B.H;if(D[(py*W+px)*4]<128)return 0;
+  const m=new Uint8Array(W*H),st=[[px,py]];let x0=px,x1=px,y0=py,y1=py;
+  while(st.length){const[sx,sy]=st.pop();let x=sx;while(x>=0&&!m[sy*W+x]&&D[(sy*W+x)*4]>=128)x--;x++;let up=false,dn=false;
+    while(x<W&&!m[sy*W+x]&&D[(sy*W+x)*4]>=128){m[sy*W+x]=1;if(x<x0)x0=x;if(x>x1)x1=x;if(sy<y0)y0=sy;if(sy>y1)y1=sy;
+      if(sy>0){const o=D[((sy-1)*W+x)*4]>=128&&!m[(sy-1)*W+x];if(o&&!up){st.push([x,sy-1]);up=true;}else if(!o)up=false;}
+      if(sy<H-1){const o=D[((sy+1)*W+x)*4]>=128&&!m[(sy+1)*W+x];if(o&&!dn){st.push([x,sy+1]);dn=true;}else if(!o)dn=false;}
+      x++;}}
+  const pad=3,pw=x1-x0+1+2*pad,ph=y1-y0+1+2*pad,ox=x0-pad,oy=y0-pad,mm=new Uint8Array(pw*ph);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(m[y*W+x])mm[(y-oy)*pw+(x-ox)]=1;
+  const dl=new Uint8Array(pw*ph);for(let y=1;y<ph-1;y++)for(let x=1;x<pw-1;x++){if(mm[y*pw+x]){for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const yy=y+a,xx=x+b;if(yy>=0&&xx>=0&&yy<ph&&xx<pw)dl[yy*pw+xx]=1;}}}
+  const cv=document.createElement("canvas");cv.width=pw;cv.height=ph;const cx=cv.getContext("2d"),im=cx.createImageData(pw,ph);for(let i=0;i<pw*ph;i++){const v=dl[i]?255:0;im.data[i*4]=255;im.data[i*4+1]=255;im.data[i*4+2]=255;im.data[i*4+3]=v;}cx.putImageData(im,0,0);
+  const id=DZ.fid++,bb={x:(ox-3)/B.k+g.b.x0,y:(oy-3)/B.k+g.b.y0,w:pw/B.k,h:ph/B.k};
+  DZ.fm[id]={u:cv.toDataURL("image/png"),bb,m:mm,px0:ox,py0:oy,pw,ph,cb:{x:(x0-3)/B.k+g.b.x0,y:(y0-3)/B.k+g.b.y0,w:(x1-x0+1)/B.k,h:(y1-y0+1)/B.k}};return id;}
+function dFaceBox(){const f=DZ.fm[DZ.cur];return f?f.cb:{x:DZ.geo.b.x0,y:DZ.geo.b.y0,w:DZ.geo.w,h:DZ.geo.h};}
+function dEl(e,o){const bx=dBox(e),w=bx.w,h=bx.h;let body="";
+  if(e.t==="text"){const L=String(e.tx).split("\n"),lh=e.w*1.3;body=`<text text-anchor="middle" dominant-baseline="central" font-size="${e.w}" font-family="${dEsc(e.f)}" font-weight="${e.b?800:400}" fill="${e.c}" direction="rtl">${L.map((l,i)=>`<tspan x="0" y="${(i-(L.length-1)/2)*lh}">${dEsc(l)||" "}</tspan>`).join("")}</text>`;}
+  else if(e.t==="st")body=`<text text-anchor="middle" dominant-baseline="central" font-size="${e.w}">${e.tx}</text>`;
+  else if(e.t==="img")body=`<image href="${DIMG[e.k]||""}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" preserveAspectRatio="none" transform="scale(${e.fl?-1:1} 1)"/>`;
+  else body=`<path d="${DSP[e.sp]}" fill="${e.c}" transform="scale(${e.w/100})"/>`;
+  let g=`<g id="dze${e.id}" transform="translate(${e.x} ${e.y}) rotate(${e.r||0})" opacity="${e.o==null?1:e.o}">${body}`;
+  if(!o.clean)g+=`<rect data-e="${e.id}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="transparent"/>`;
+  return g+"</g>";}
+function dSVG(o){o=o||{};const g=DZ.geo,b=g.b,pad=o.pad==null?Math.max(g.w,g.h)*.06:o.pad;let vx=b.x0-pad,vy=b.y0-pad,vw=g.w+2*pad,vh=g.h+2*pad;
+  if(!o.clean&&DZ.view){vx=DZ.view.x;vy=DZ.view.y;vw=DZ.view.w;vh=DZ.view.h;}
+  const cc=$("dzc"),cw=Math.max(100,(cc?cc.clientWidth:360)-16),ch=Math.max(100,(cc?cc.clientHeight:500)-16),u=1/Math.min(cw/vw,ch/vh);
+  const defs=[`<clipPath id="dzcl"><path d="${dClip()}" clip-rule="${DZ.holes?"evenodd":"nonzero"}"/></clipPath>`],used=new Set(Object.keys(DZ.fs).concat(DZ.els.map(e=>e.fc).filter(Boolean),DZ.cur?[DZ.cur]:[]).map(Number));
+  used.forEach(id=>{const f=DZ.fm[id];if(!f)return;defs.push(`<mask id="dzm${id}" maskUnits="userSpaceOnUse" x="${f.bb.x}" y="${f.bb.y}" width="${f.bb.w}" height="${f.bb.h}"><image href="${f.u}" x="${f.bb.x}" y="${f.bb.y}" width="${f.bb.w}" height="${f.bb.h}" preserveAspectRatio="none"/></mask>`);
+    const st=DZ.fs[id];if(st&&st.g)defs.push(`<linearGradient id="dzg${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${st.g[0]}"/><stop offset="1" stop-color="${st.g[1]}"/></linearGradient>`);});
+  let s=`<g clip-path="url(#dzcl)"><path d="${dClip()}" fill="#fff" fill-rule="${DZ.holes?"evenodd":"nonzero"}"/>`;
+  Object.keys(DZ.fs).forEach(id=>{const st=DZ.fs[id],f=DZ.fm[id];if(!f||!st||(!st.c&&!st.g))return;s+=`<g mask="url(#dzm${id})"><rect x="${f.bb.x}" y="${f.bb.y}" width="${f.bb.w}" height="${f.bb.h}" fill="${st.g?`url(#dzg${id})`:st.c}"/></g>`;});
+  DZ.els.forEach(e=>{const t=dEl(e,o);s+=e.fc&&DZ.fm[e.fc]?`<g mask="url(#dzm${e.fc})">${t}</g>`:t;});
+  if(!o.clean&&DZ.cur&&DZ.fm[DZ.cur]){const f=DZ.fm[DZ.cur];s+=`<g mask="url(#dzm${DZ.cur})" pointer-events="none"><rect x="${f.bb.x}" y="${f.bb.y}" width="${f.bb.w}" height="${f.bb.h}" fill="#00a3ff" opacity=".10"/></g>`;}
+  s+="</g>";
+  if(!o.clean){s+=`<path d="${dClip()}" fill="none" fill-rule="${DZ.holes?"evenodd":"nonzero"}" stroke="#2b2320" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" pointer-events="none"/>`;
+    if(DZ.fold)s+=g.folds.map(f=>`<line x1="${f[0]}" y1="${f[1]}" x2="${f[2]}" y2="${f[3]}" stroke="#1976d2" stroke-width="1.3" stroke-dasharray="6 4" vector-effect="non-scaling-stroke" pointer-events="none"/>`).join("");
+    const e=DZ.els.find(q=>q.id===DZ.sel);if(e){const bx=dBox(e),R=11*u;s+=`<g id="dzh" transform="translate(${e.x} ${e.y}) rotate(${e.r||0})"><rect x="${-bx.w/2}" y="${-bx.h/2}" width="${bx.w}" height="${bx.h}" fill="none" stroke="#00a3ff" stroke-width="2" vector-effect="non-scaling-stroke" pointer-events="none"/><line x1="0" y1="${-bx.h/2}" x2="0" y2="${-bx.h/2-30*u}" stroke="#00a3ff" stroke-width="2" vector-effect="non-scaling-stroke" pointer-events="none"/><circle data-h="r" cx="0" cy="${-bx.h/2-30*u}" r="${R}" fill="#fff" stroke="#00a3ff" stroke-width="2" vector-effect="non-scaling-stroke"/><circle data-h="s" cx="${bx.w/2}" cy="${bx.h/2}" r="${R}" fill="#00a3ff" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/><circle data-h="r" cx="0" cy="${-bx.h/2-30*u}" r="${R*2}" fill="transparent"/><circle data-h="s" cx="${bx.w/2}" cy="${bx.h/2}" r="${R*2}" fill="transparent"/></g>`;}}
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid meet"><defs>${defs.join("")}</defs>${s}</svg>`;}
+function dZoomTo(bb){if(!bb){DZ.view=null;return;}const p=Math.max(bb.w,bb.h)*.14,asp=Math.max(100,$("dzc").clientHeight-16)/Math.max(100,$("dzc").clientWidth-16);let w=bb.w+2*p,h=bb.h+2*p;if(h/w<asp)h=w*asp;else w=h/asp;DZ.view={x:bb.x+bb.w/2-w/2,y:bb.y+bb.h/2-h/2,w,h};}
+function dOpen(){DZ.geo=dGeo();DZ.els=[];DZ.sel=null;DZ.H=[];DZ.R=[];DZ.panel=null;DZ.fm={};DZ.fs={};DZ.cur=0;DZ.view=null;DZ.holes=false;DZ.bar=null;DZ.fid=1;const x=HM.list[HM.i];
+  $("view").hidden=true;$("home").hidden=true;$("editor").hidden=true;$("dz").hidden=false;const emb=window.parent!==window;
+  $("dz").innerHTML=`<div class="dh"><button class="ib" id="dzBack" aria-label="رجوع">${ic("bk")}</button><h2>${dEsc(x.n)}</h2><button class="ib" id="dzAll" style="display:none;font-size:13px;font-weight:700">كل القطع</button><button class="ib" id="dzUn" aria-label="تراجع">${ic("un")}</button><button class="ib" id="dzRe" aria-label="إعادة">${ic("re")}</button><button class="ib" id="dzPng" aria-label="تنزيل">${ic("dl")}</button>${emb?'<button class="go" id="dzUse">تم — فتح في التطبيق</button>':''}</div><div id="dzc"></div><div id="dzsh"></div><div id="dztb"></div>`;
+  dPush();dFull();dBind();}
+function dBar(){const t=$("dztb");t.innerHTML=`<button data-a="fc" class="${DZ.panel==="fc"?"on":""}"><i>${ic("bg")}</i>لون الوجه</button><button data-a="text"><i>${ic("text")}</i>نص</button><button data-a="img"><i>${ic("img")}</i>صورة</button><button data-a="sp"><i>${ic("sp")}</i>أشكال</button><button data-a="fold" class="${DZ.fold?"on":""}"><i>${ic("fold")}</i>خطوط الطي</button><button data-a="hole" class="${DZ.holes?"on":""}"><i>${ic("sp")}</i>${DZ.holes?"إخفاء الثقوب":"إظهار الثقوب"}</button>`;
+  $("dzUn").disabled=DZ.H.length<2;$("dzRe").disabled=!DZ.R.length;$("dzAll").style.display=DZ.view?"":"none";}
+function dAdd(e){const f=dFaceBox(),sz=Math.min(f.w,f.h);e.id=DZ.eid++;e.fc=DZ.cur||0;
+  if(e.t==="img"&&e.cover){e.w=Math.max(f.w,f.h/e.ar)*1.02;delete e.cover;}else if(e.t==="img"){e.w=Math.min(f.w*.9,f.h*.9/e.ar);}else if(e.t==="text"){e.w=Math.max(5,sz*.14);}else{e.w=sz*(e.t==="st"?.3:.35);}
+  e.x=f.x+f.w/2;e.y=f.y+f.h/2;e.r=0;e.o=1;DZ.els.push(e);DZ.sel=e.id;DZ.panel=null;dPush();dFull();}
+function dBgImg(key,w,h){dAdd({t:"img",k:key,ar:h/w,cover:true});}
+function dSheet(){const sh=$("dzsh");let h="";const e=dCur();
+  if(DZ.panel==="fc"){const st=DZ.fs[DZ.cur]||{};h=`<div class="sh"><b>لون هذا الوجه فقط</b><button class="c" id="dzx">تم</button></div><div class="ch"><button class="c" id="dzfn">بدون لون (أبيض)</button>${DSW.map(c=>`<button class="sw" data-bc="${c}" style="background:${c}"></button>`).join("")}<label class="c">لون <input type="color" id="dzbc" value="${/^#/.test(st.c||"")?st.c:"#ffffff"}" style="width:30px;height:22px;border:0;padding:0;vertical-align:middle"></label></div><div class="ch">${DGR.map((g,i)=>`<button class="sw" data-bg="${i}" style="background:linear-gradient(${g[0]},${g[1]})"></button>`).join("")}</div><div class="ch"><button class="c" id="dzbp">صورة من الهاتف</button><button class="c" id="dzbt">ثيمات التطبيق</button></div>`;}
+  else if(e){const nm={text:"نص",st:"ملصق",img:"صورة",sp:DSN[e.sp]||"شكل"}[e.t];
+    h=`<div class="sh"><b>${nm}</b><button class="c" id="dzx">تم</button></div><div class="msg" style="font-size:12.5px;color:#6b6458;margin:0 0 4px">اسحبي للتحريك، والنقطة الزرقاء للتكبير، والبيضاء للتدوير. أو بإصبعين.</div>`;
+    if(e.t==="text")h+=`<textarea id="dztx" rows="2">${dEsc(e.tx)}</textarea><div class="ch">${DFN.map((f,i)=>`<button class="c${e.f===f[1]?" on":""}" data-fn="${i}">${f[0]}</button>`).join("")}<button class="c${e.b?" on":""}" id="dzbd">عريض</button></div>`;
+    if(e.t==="text"||e.t==="sp")h+=`<div class="ch">${DSW.concat(["#b8923f"]).map(c=>`<button class="sw" data-ec="${c}" style="background:${c}"></button>`).join("")}<label class="c">لون <input type="color" id="dzec" value="${e.c}" style="width:30px;height:22px;border:0;padding:0;vertical-align:middle"></label></div>`;
+    h+=`<div class="ch">${e.t==="img"?'<button class="c" id="dzcv">ملء الوجه</button><button class="c" id="dzfl">قلب</button>':""}<button class="c" id="dzcx">توسيط</button><button class="c" id="dzfr">للأمام</button><button class="c" id="dzbk">للخلف</button><button class="c" id="dzdp">نسخ</button><button class="c" id="dzdl">حذف</button></div>`;}
+  sh.innerHTML=h;sh.classList.toggle("on",!!h);dWireSheet();}
+function dWireSheet(){const sh=$("dzsh"),e=dCur(),q=i=>document.getElementById(i);
+  if(q("dzx"))q("dzx").onclick=()=>{DZ.sel=null;DZ.panel=null;dFull();};
+  if(DZ.panel==="fc"){const setf=o=>{DZ.fs[DZ.cur]=o;dPush();dFull();};
+    q("dzfn").onclick=()=>{delete DZ.fs[DZ.cur];dPush();dFull();};
+    sh.querySelectorAll("[data-bc]").forEach(b=>b.onclick=()=>setf({c:b.dataset.bc,g:null}));sh.querySelectorAll("[data-bg]").forEach(b=>b.onclick=()=>setf({c:null,g:DGR[+b.dataset.bg]}));
+    q("dzbc").oninput=function(){DZ.fs[DZ.cur]={c:this.value,g:null};dRender();};q("dzbc").onchange=()=>{dPush();dFull();};
+    q("dzbp").onclick=()=>dFile((k,w,h)=>dAdd({t:"img",k,ar:h/w,cover:true}),true);q("dzbt").onclick=()=>{DZ.kf=null;dThemes();};return;}
+  if(!e)return;
+  if(q("dztx"))q("dztx").oninput=function(){e.tx=this.value||" ";dRender();};if(q("dztx"))q("dztx").onchange=()=>dPush();
+  sh.querySelectorAll("[data-fn]").forEach(b=>b.onclick=()=>{e.f=DFN[+b.dataset.fn][1];dPush();dFull();});
+  if(q("dzbd"))q("dzbd").onclick=()=>{e.b=!e.b;dPush();dFull();};
+  sh.querySelectorAll("[data-ec]").forEach(b=>b.onclick=()=>{e.c=b.dataset.ec;dPush();dFull();});
+  if(q("dzec")){q("dzec").oninput=function(){e.c=this.value;dRender();};q("dzec").onchange=()=>dPush();}
+  if(q("dzcv"))q("dzcv").onclick=()=>{const f=dFaceBox();e.w=Math.max(f.w,f.h/e.ar)*1.02;e.x=f.x+f.w/2;e.y=f.y+f.h/2;e.r=0;dPush();dFull();};
+  q("dzcx").onclick=()=>{const f=dFaceBox();e.x=f.x+f.w/2;e.y=f.y+f.h/2;dPush();dFull();};
+  if(q("dzfl"))q("dzfl").onclick=()=>{e.fl=!e.fl;dPush();dFull();};
+  q("dzfr").onclick=()=>{const i=DZ.els.indexOf(e);DZ.els.splice(i,1);DZ.els.push(e);dPush();dFull();};q("dzbk").onclick=()=>{const i=DZ.els.indexOf(e);DZ.els.splice(i,1);DZ.els.unshift(e);dPush();dFull();};
+  q("dzdp").onclick=()=>{const c=JSON.parse(JSON.stringify(e));c.id=DZ.eid++;c.x+=8;c.y+=8;DZ.els.push(c);DZ.sel=c.id;dPush();dFull();};
+  q("dzdl").onclick=()=>{DZ.els=DZ.els.filter(z=>z!==e);DZ.sel=null;dPush();dFull();};}
+function dBind(){const z=$("dz"),cc=$("dzc"),P=new Map();let dr=null,pn=null,tap=null;
+  const pt=ev=>{const sv=cc.querySelector("svg"),m=sv.getScreenCTM().inverse(),p=sv.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(m);};
+  const upd=e=>{const g=$("dze"+e.id);if(g)g.setAttribute("transform",`translate(${e.x} ${e.y}) rotate(${e.r||0})`);const h=$("dzh");if(h)h.setAttribute("transform",`translate(${e.x} ${e.y}) rotate(${e.r||0})`);};
+  cc.onpointerdown=ev=>{P.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});try{cc.setPointerCapture(ev.pointerId)}catch(x){}
+    const se=dCur();
+    if(P.size===2&&se){const a=[...P.values()];pn={e:se,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,a:Math.atan2(a[1].y-a[0].y,a[1].x-a[0].x),w:se.w,r:se.r||0};dr=null;tap=null;return;}
+    const hd=ev.target.closest&&ev.target.closest("[data-h]");
+    if(hd&&se){const p=pt(ev);dr={e:se,m:hd.dataset.h,d0:Math.hypot(p.x-se.x,p.y-se.y)||1,a0:Math.atan2(p.y-se.y,p.x-se.x),w:se.w,r:se.r||0,mv:0};return;}
+    const t=ev.target.closest&&ev.target.closest("[data-e]");
+    if(t){const id=+t.dataset.e,e=DZ.els.find(q=>q.id===id),p=pt(ev);dr={id,e,m:"m",dx:p.x-e.x,dy:p.y-e.y,mv:0};if(DZ.sel!==id||DZ.panel){DZ.sel=id;DZ.panel=null;dr.reSel=1;dRender();dSheet();dBar();}return;}
+    tap={x:ev.clientX,y:ev.clientY,p:pt(ev)};};
+  cc.onpointermove=ev=>{if(P.has(ev.pointerId))P.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+    if(pn&&P.size>=2){const a=[...P.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,an=Math.atan2(a[1].y-a[0].y,a[1].x-a[0].x);pn.e.w=Math.max(2,pn.w*d/pn.d);pn.e.r=pn.r+(an-pn.a)*180/Math.PI;upd(pn.e);dr=null;pn.mv=1;return;}
+    if(tap&&Math.hypot(ev.clientX-tap.x,ev.clientY-tap.y)>8)tap=null;
+    if(!dr)return;const p=pt(ev),e=dr.e;
+    if(dr.m==="m"){let nx=p.x-dr.dx,ny=p.y-dr.dy;e.x=nx;e.y=ny;}
+    else if(dr.m==="s"){const d=Math.hypot(p.x-e.x,p.y-e.y)||1;e.w=Math.max(2,dr.w*d/dr.d);}
+    else if(dr.m==="r"){const a=Math.atan2(p.y-e.y,p.x-e.x);let r=dr.r+(a-dr.a0)*180/Math.PI;if(Math.abs(((r%90)+90)%90)<3||Math.abs(((r%90)+90)%90-90)<3)r=Math.round(r/90)*90;e.r=r;}
+    dr.mv=1;upd(e);if(dr.m!=="m"){const bx=dBox(e),h=$("dzh");}};
+  cc.onpointerup=cc.onpointercancel=ev=>{P.delete(ev.pointerId);
+    if(pn){if(P.size<2){const m=pn.mv;pn=null;if(m){dPush();dRender();dSheet();dBar();}}return;}
+    if(dr){const m=dr.mv,md=dr.m;dr=null;if(m){dPush();dRender();dSheet();dBar();}return;}
+    if(tap){const p=tap.p;tap=null;const id=dFaceAt(p.x,p.y);
+      if(!id){DZ.sel=null;DZ.panel=null;DZ.cur=0;DZ.view=null;dFull();return;}
+      DZ.cur=id;DZ.sel=null;DZ.panel="fc";dZoomTo(DZ.fm[id].cb);dFull();}};
+  z.onclick=ev=>{const b=ev.target.closest("button");if(!b)return;
+    if(b.id==="dzBack"){z.hidden=true;$("view").hidden=false;return;}if(b.id==="dzUn"){dUndo();return;}if(b.id==="dzRe"){dRedo();return;}
+    if(b.id==="dzAll"){DZ.view=null;DZ.cur=0;DZ.sel=null;DZ.panel=null;dFull();return;}
+    if(b.id==="dzPng"){dPng(false).then(c=>{if(!c)return dToast("تعذّر إنشاء الصورة");c.toBlob(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=(HM.list[HM.i].n||"design")+".png";document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500);},"image/png");});return;}
+    if(b.id==="dzUse"){dToast("جارٍ فتحه في صفحة التصميم…");dPng(true).then(c=>{if(!c)return dToast("تعذّر إنشاء الصورة");const o=shapeOut();if(!o)return;window.parent.postMessage({kshape:o,open:false,art:{png:c.toDataURL("image/png"),w:o.cm[0]*10,h:o.cm[1]*10}},"*");});return;}
+    const a=b.dataset.a;if(!a)return;
+    if(a==="fc"){if(!DZ.cur){dToast("اضغطي على الوجه الذي تريدين تلوينه");return;}DZ.panel=DZ.panel==="fc"?null:"fc";DZ.sel=null;dFull();}
+    else if(a==="text")dAdd({t:"text",tx:"اكتبي هنا",f:DFN[0][1],c:"#2b2320",b:1});
+    else if(a==="img")dFile((k,w,h)=>dAdd({t:"img",k,ar:h/w}),false);
+    else if(a==="sp"){dMod('<h4 style="margin:0 0 8px">أشكال وزخارف</h4><div class="g">'+Object.keys(DSP).map(k=>`<button data-sp="${k}" title="${DSN[k]}"><svg viewBox="-55 -55 110 110" width="38" height="38"><path d="${DSP[k]}" fill="#b5482f" fill-rule="nonzero"/></svg></button>`).join("")+"</div>");$("dzm").querySelectorAll("[data-sp]").forEach(x=>x.onclick=()=>{dCloseM();dAdd({t:"sp",sp:x.dataset.sp,c:"#f4a6c0"});});}
+    else if(a==="fold"){DZ.fold=!DZ.fold;dFull();}
+    else if(a==="hole"){DZ.holes=!DZ.holes;DZ.bar=null;DZ.fm={};DZ.fs={};DZ.els.forEach(e=>e.fc=0);DZ.cur=0;DZ.view=null;DZ.sel=null;DZ.panel=null;dToast(DZ.holes?"ظهرت الثقوب (تُمسح ألوان الأوجه)":"الثقوب مخفية");dFull();}};
+  $("dzm").onclick=ev=>{if(ev.target.id==="dzm")dCloseM();};}
+/* ---- قسم العلب: علب فقط ---- */
+const BOXRE=/^(علبة|صندوق|كيس|سلة|هرم|مخروط|حلوى)/;
+function homeItems(){
+  const a=BOX_PRESETS.map(p=>({id:p[0],n:p[1],k:"b",c:BOXRE.test(p[1])?"b":"c",th:()=>presetThumb(p)}));
+  const c=CARDS.map(x=>({id:x.id,n:x.n,k:"c",c:"c",th:()=>cardThumb(x)}));
+  return a.concat(c);
+}
 showHome();
 
 })();
