@@ -33,5 +33,9 @@ async function run(){
       openAll();}}
   const ks=Object.keys(AG);OUT.textContent='DONE '+n+' فحص، '+ks.length+' تصميم فيه ملاحظة\n'+ks.map(k=>'FLAG '+k+' => '+Object.entries(AG[k]).map(([t,c])=>t+' ['+[...c].join(',')+']').join(' ; ')).join('\n');
   ST.textContent='DONE';}
+(async()=>{const u=new URLSearchParams(location.search),sh=u.get('show');if(!sh)return;await sleep(4500);lang(u.get('lang')||'ar');await sleep(500);openAll();await sleep(500);pick(sh);await sleep(600);
+ const ev=u.get('ev');if(ev!==null){const i=q('#evt');if(i){i.value=ev;i.dispatchEvent(new Event('input',{bubbles:true}));}}
+ const ln=u.get('ln');if(ln!==null){const i=q('#ln');if(i){i.value=ln;i.dispatchEvent(new Event('input',{bubbles:true}));}}
+ await sleep(300);const c=q('#cardbox');if(c)c.scrollIntoView({block:'center'});ST.textContent='SHOWN '+sh+' '+JSON.stringify(measure());})();
 document.getElementById('go').onclick=()=>run().catch(e=>{OUT.textContent='ERROR '+e.message+'\n'+e.stack;ST.textContent='DONE';});
 </script></body></html>

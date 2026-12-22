@@ -43,5 +43,7 @@ async function run(){
   const ks=Object.keys(AG);OUT.textContent='DONE '+n+' فحص، '+bad+' فيها ملاحظة، '+ks.length+' تصميم\n'+ks.map(k=>'FLAG '+k+' => '+Object.entries(AG[k]).map(([t,c])=>t+' ['+[...c].slice(0,6).join(',')+(c.size>6?' +'+(c.size-6):'')+']').join(' ; ')).join('\n');
   ST.textContent='DONE';
 }
+(async()=>{const u=new URLSearchParams(location.search),sh=u.get('show');if(!sh)return;await sleep(4500);seg('seg-orient',u.get('o')||'l');await sleep(300);seg('seg-lang',u.get('lang')||'ar');await sleep(300);keys();pick(sh);seg('seg-occ',u.get('occ')||'teacher');resetTxt();await sleep(600);
+ const w=D().querySelector('.stage-wrap');if(w)w.scrollIntoView({block:'start'});ST.textContent='SHOWN '+sh+' '+JSON.stringify(measure());})();
 document.getElementById('go').onclick=()=>run().catch(e=>{OUT.textContent='ERROR '+e.message+'\n'+e.stack;ST.textContent='DONE';});
 </script></body></html>
