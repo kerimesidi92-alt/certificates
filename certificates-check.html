@@ -20,12 +20,12 @@ function join(cc,raw){cc=cc||'222';var t=String(raw||'').trim().replace(/[٠-٩]
 /* a full number pasted or typed with + or 00: move the code into the list */
 document.addEventListener('change',function(e){var t=e.target;if(!t||(t.id!=='c-phone'&&t.id!=='o-phone'))return;var v=String(t.value||'').trim();if(!/^(\+|00)/.test(v))return;
  var s=document.getElementById(t.id==='c-phone'?'c-cc':'o-cc'),r=join(s&&s.value,v);if(!r.cc||!s)return;s.value=r.cc;s.dispatchEvent(new Event('change',{bubbles:true}));t.value=r.n;t.dispatchEvent(new Event('input',{bubbles:true}));},true);
-document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='o-cc'&&window.ORD)window.ORD.cc=t.value;});
+var cur='222';document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='o-cc')cur=t.value;},true);
 /* certificates page: fill the list, and follow the page language */
 function fill(){var s=document.getElementById('c-cc');if(!s)return;var v=s.value||'222';s.innerHTML=opts(v);s.dir=lg()==='fr'?'ltr':'rtl';s.setAttribute('aria-label',lg()==='fr'?'Indicatif du pays':'رمز البلد');}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fill);else fill();
 try{new MutationObserver(fill).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}catch(_){}
-return {L:L,opts:opts,sel:sel,join:join};})();
+return {L:L,opts:opts,sel:sel,join:join,cc:function(){var s=document.getElementById('o-cc');return (s&&s.value)||cur;}};})();
 </script><meta name="robots" content="noindex"><script src="modal-lock.js?v=2"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>html,body{overscroll-behavior:none;overflow-x:clip;max-width:100vw}html{background:var(--bg,#faf6ec);touch-action:manipulation;-webkit-text-size-adjust:100%}</style>
 <style>html,body{touch-action:manipulation}
 #seg-orient button,#seg-size button,#seg-lang button,#seg-gender button{min-height:34px;padding:4px 8px;font-size:12.5px}

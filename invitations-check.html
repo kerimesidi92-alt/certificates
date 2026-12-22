@@ -335,12 +335,12 @@ function join(cc,raw){cc=cc||'222';var t=String(raw||'').trim().replace(/[٠-٩]
 /* a full number pasted or typed with + or 00: move the code into the list */
 document.addEventListener('change',function(e){var t=e.target;if(!t||(t.id!=='c-phone'&&t.id!=='o-phone'))return;var v=String(t.value||'').trim();if(!/^(\+|00)/.test(v))return;
  var s=document.getElementById(t.id==='c-phone'?'c-cc':'o-cc'),r=join(s&&s.value,v);if(!r.cc||!s)return;s.value=r.cc;s.dispatchEvent(new Event('change',{bubbles:true}));t.value=r.n;t.dispatchEvent(new Event('input',{bubbles:true}));},true);
-document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='o-cc'&&window.ORD)window.ORD.cc=t.value;});
+var cur='222';document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='o-cc')cur=t.value;},true);
 /* certificates page: fill the list, and follow the page language */
 function fill(){var s=document.getElementById('c-cc');if(!s)return;var v=s.value||'222';s.innerHTML=opts(v);s.dir=lg()==='fr'?'ltr':'rtl';s.setAttribute('aria-label',lg()==='fr'?'Indicatif du pays':'رمز البلد');}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fill);else fill();
 try{new MutationObserver(fill).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}catch(_){}
-return {L:L,opts:opts,sel:sel,join:join};})();
+return {L:L,opts:opts,sel:sel,join:join,cc:function(){var s=document.getElementById('o-cc');return (s&&s.value)||cur;}};})();
 </script></head><body>
 
 <div class="wrap">
@@ -2365,7 +2365,7 @@ fr:{name:'Nom',phone:'Téléphone',email:'E-mail (facultatif)',notes:'Remarques 
  w:{n:'Nouvelle commande',c:'Nom',p:'Téléphone',i:'Commande',q:'Quantité',nt:'Remarques',id:'N° de commande'}}};
 function ordForm(){var o=OT[UL],t=T();
  return '<div class="ord"><label class="f">'+o.name+'<input id="o-name" type="text" autocomplete="name" value="'+esc(ORD.name)+'"></label>'
- +'<label class="f">'+o.phone+'<span class="kph" dir="ltr">'+(window.KPH?KPH.sel('o-cc',ORD.cc||'222',UL):'')+'<input id="o-phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="'+esc(ORD.phone)+'"></span></label>'
+ +'<label class="f">'+o.phone+'<span class="kph" dir="ltr">'+(window.KPH?KPH.sel('o-cc',KPH.cc(),UL):'')+'<input id="o-phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="'+esc(ORD.phone)+'"></span></label>'
  +'<label class="f">'+o.email+'<input id="o-email" type="email" dir="ltr" value="'+esc(ORD.email)+'"></label>'
  +'<label class="f" style="max-width:150px">'+t.qty+'<input id="qty" type="number" min="1" max="10000" value="'+S.qty+'"></label>'
  +'<label class="f" style="grid-column:1/-1">'+o.notes+'<textarea id="o-notes" rows="3">'+esc(ORD.notes)+'</textarea></label>'
@@ -2445,9 +2445,9 @@ async function makePreview(){var box=null;try{if(!window.htmlToImage)return '';i
 async function submitOrder(){
  var o=OT[UL],er=$('#o-err'),btn=$('#o-go');
  function fail(m){er.textContent=m;er.hidden=false;}
- var nm=ORD.name.trim(),ph=(window.KPH?KPH.join(ORD.cc||'222',ORD.phone).v:ORD.phone.trim());
+ var nm=ORD.name.trim(),ph=(window.KPH?KPH.join(KPH.cc(),ORD.phone).v:ORD.phone.trim());
  if(!nm){fail(o.eName);$('#o-name').focus();return;}
- if(window.KPH?!KPH.join(ORD.cc||'222',ORD.phone).ok:ph.replace(/\D/g,'').length<8){fail(window.KPH?KPH.join(ORD.cc||'222',ORD.phone).msg:o.ePhone);$('#o-phone').focus();return;}
+ if(window.KPH?!KPH.join(KPH.cc(),ORD.phone).ok:ph.replace(/\D/g,'').length<8){fail(window.KPH?KPH.join(KPH.cc(),ORD.phone).msg:o.ePhone);$('#o-phone').focus();return;}
  if(!FBOK){fail(o.eOff);return;}
  er.hidden=true;btn.disabled=true;
  try{
