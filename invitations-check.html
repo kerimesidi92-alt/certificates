@@ -322,8 +322,8 @@ var L=[['222','موريتانيا','Mauritanie'],['221','السنغال','Séné
 ['33','فرنسا','France'],['34','إسبانيا','Espagne'],['351','البرتغال','Portugal'],['32','بلجيكا','Belgique'],['41','سويسرا','Suisse'],['49','ألمانيا','Allemagne'],['39','إيطاليا','Italie'],['31','هولندا','Pays-Bas'],['44','بريطانيا','Royaume-Uni'],['90','تركيا','Turquie'],
 ['1','أمريكا وكندا','États-Unis / Canada'],['86','الصين','Chine'],['7','روسيا','Russie'],['61','أستراليا','Australie']];
 function lg(l){return (l||document.documentElement.lang||'ar').slice(0,2)==='fr'?'fr':'ar';}
-function opts(cc,l){var f=lg(l)==='fr'?2:1;return L.map(function(c){return '<option value="'+c[0]+'"'+(c[0]===cc?' selected':'')+'>+'+c[0]+'  '+c[f]+'</option>';}).join('');}
-function sel(id,cc,l){return '<select id="'+id+'" class="kph-cc" dir="ltr" aria-label="'+(lg(l)==='fr'?'Indicatif du pays':'رمز البلد')+'">'+opts(cc||'222',l)+'</select>';}
+function opts(cc,l){var f=lg(l)==='fr'?2:1;return L.map(function(c){return '<option value="'+c[0]+'"'+(c[0]===cc?' selected':'')+'>'+c[f]+'  \u202A+'+c[0]+'\u202C</option>';}).join('');}
+function sel(id,cc,l){return '<select id="'+id+'" class="kph-cc" dir="'+(lg(l)==='fr'?'ltr':'rtl')+'" aria-label="'+(lg(l)==='fr'?'Indicatif du pays':'رمز البلد')+'">'+opts(cc||'222',l)+'</select>';}
 function find(d){var b=null;L.forEach(function(c){if(d.indexOf(c[0])===0&&(!b||c[0].length>b.length))b=c[0];});return b;}
 function join(cc,raw){cc=cc||'222';var t=String(raw||'').trim().replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c);}).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c);}),d=t.replace(/\D/g,''),fr=lg()==='fr';
  var bad=fr?'Écrivez un numéro de téléphone valide.':'اكتب رقم هاتف صحيح.',mr=fr?'Le numéro mauritanien a 8 chiffres.':'رقم موريتانيا يتكون من 8 أرقام.';
@@ -337,7 +337,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||(t.id!=='c-
  var s=document.getElementById(t.id==='c-phone'?'c-cc':'o-cc'),r=join(s&&s.value,v);if(!r.cc||!s)return;s.value=r.cc;s.dispatchEvent(new Event('change',{bubbles:true}));t.value=r.n;t.dispatchEvent(new Event('input',{bubbles:true}));},true);
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='o-cc'&&window.ORD)window.ORD.cc=t.value;});
 /* certificates page: fill the list, and follow the page language */
-function fill(){var s=document.getElementById('c-cc');if(!s)return;var v=s.value||'222';s.innerHTML=opts(v);s.setAttribute('aria-label',lg()==='fr'?'Indicatif du pays':'رمز البلد');}
+function fill(){var s=document.getElementById('c-cc');if(!s)return;var v=s.value||'222';s.innerHTML=opts(v);s.dir=lg()==='fr'?'ltr':'rtl';s.setAttribute('aria-label',lg()==='fr'?'Indicatif du pays':'رمز البلد');}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fill);else fill();
 try{new MutationObserver(fill).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}catch(_){}
 return {L:L,opts:opts,sel:sel,join:join};})();
