@@ -2338,7 +2338,7 @@ fr:{name:'Nom',phone:'Téléphone',email:'E-mail (facultatif)',notes:'Remarques 
  w:{n:'Nouvelle commande',c:'Nom',p:'Téléphone',i:'Commande',q:'Quantité',nt:'Remarques',id:'N° de commande'}}};
 function ordForm(){var o=OT[UL],t=T();
  return '<div class="ord"><label class="f">'+o.name+'<input id="o-name" type="text" autocomplete="name" value="'+esc(ORD.name)+'"></label>'
- +'<label class="f">'+o.phone+'<input id="o-phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="'+esc(ORD.phone)+'"><span class="ph-hint" style="display:block;font-size:12px;font-weight:400;color:#6b7080;margin-top:4px">'+(UL==='ar'?'للأرقام خارج موريتانيا اكتب الرقم مع رمز البلد، مثل +212…':'Hors Mauritanie, écrivez le numéro avec l’indicatif du pays, par ex. +212…')+'</span></label>'
+ +'<label class="f">'+o.phone+'<input id="o-phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="'+esc(ORD.phone)+'"><span class="ph-hint" style="display:block;font-size:12px;font-weight:400;color:#6b7080;margin-top:4px">'+(UL==='ar'?'للأرقام خارج موريتانيا اكتب الرقم مع رمز البلد.':'Hors Mauritanie, écrivez le numéro avec l’indicatif du pays.')+'</span></label>'
  +'<label class="f">'+o.email+'<input id="o-email" type="email" dir="ltr" value="'+esc(ORD.email)+'"></label>'
  +'<label class="f" style="max-width:150px">'+t.qty+'<input id="qty" type="number" min="1" max="10000" value="'+S.qty+'"></label>'
  +'<label class="f" style="grid-column:1/-1">'+o.notes+'<textarea id="o-notes" rows="3">'+esc(ORD.notes)+'</textarea></label>'
