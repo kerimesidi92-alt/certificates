@@ -11,8 +11,11 @@ const F=document.getElementById('f'),OUT=document.getElementById('out'),ST=docum
 const W=()=>F.contentWindow,D=()=>F.contentDocument,E=x=>W().eval(x);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function seg(id,v){const b=D().querySelector('#'+id+' button[data-v="'+v+'"]');if(b)b.click();}
-function keys(){E("S.folder='all';syncTheme()");return [...D().querySelectorAll('#themes .theme[data-k]')].map(b=>b.dataset.k).filter(k=>k!=='none'&&k!=='custom');}
-function pick(k){E("S.folder='all';syncTheme()");const b=D().querySelector('#themes .theme[data-k="'+k+'"]');if(b){b.click();return true}return false}
+function toAll(){const t=D().getElementById('themes');let b=t.querySelector('.theme[data-f=""]');if(b)b.click();b=t.querySelector('.theme[data-f="all"]');if(b)b.click();}
+function TH(){return W().dbg_.THEMES}
+function resetTxt(){const b=[...D().querySelectorAll('button')].find(x=>x.textContent.trim()==='استعادة الافتراضي');if(b)b.click();}
+function keys(){toAll();return [...D().querySelectorAll('#themes .theme[data-k]')].map(b=>b.dataset.k).filter(k=>k!=='none'&&k!=='custom');}
+function pick(k){let b0=D().querySelector('#themes .theme[data-k="'+k+'"]');if(!b0)toAll();const b=D().querySelector('#themes .theme[data-k="'+k+'"]');if(b){b.click();return true}return false}
 function measure(){
   const L=D().getElementById('layer'),bs=[...L.querySelectorAll('.tb')].filter(b=>b.firstElementChild&&b.firstElementChild.textContent.trim()&&b.offsetParent!==null);
   const r=[];const rects=[];
@@ -28,14 +31,13 @@ function measure(){
   return r;}
 async function run(){
   OUT.textContent='';let n=0,bad=0;const res=[];
-  E("document.querySelector('[id=\"btn-reset\"],button')");
   for(const o of ['l','p']){seg('seg-orient',o);await sleep(400);
     for(const lg of ['ar','fr','en']){seg('seg-lang',lg);await sleep(300);
       const ks=keys();
       for(const k of ks){
-        const T=E('THEMES')[k];const occs=(T&&T.occ&&T.occ.length)?T.occ:[E('S.occ')];
+        const T=TH()[k];const occs=(T&&T.occ&&T.occ.length)?T.occ:['teacher'];
         for(const oc of occs){
-          if(!pick(k))continue;seg('seg-occ',oc);E("S.edited={};applyDefaults();render()");await sleep(90);
+          if(!pick(k))continue;seg('seg-occ',oc);resetTxt();await sleep(90);
           const m=measure();n++;ST.textContent=n+' … '+o+' '+lg+' '+k+' '+oc;
           if(m.length){bad++;res.push([o,lg,k,(T&&T.name)||k,oc,m.join(' | ')]);}
         }}}}
