@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>فحص الدعوات (مؤقت)</title>
+<style>body{font:14px system-ui;margin:10px}#f{width:1300px;height:900px;border:1px solid #ccc}#out{white-space:pre-wrap;font:12px monospace}</style></head>
+<body>
+<p>صفحة فحص مؤقتة: تمرّ على كل تصميم دعوة وتقيس خروج الكتابة عن الكرت والتداخل. <button id="go">ابدأ</button> <span id="st"></span></p>
+<pre id="out"></pre>
+<iframe id="f" src="invitations-check.html?qa=1"></iframe>
+<script>
+const F=document.getElementById('f'),OUT=document.getElementById('out'),ST=document.getElementById('st');
+const D=()=>F.contentDocument;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function q(s){return D().querySelector(s)}
+function tab(k){const b=q('#tabbar [data-tab="'+k+'"]');if(b)b.click();}
+function openAll(){tab('theme');let b=q('[data-tgrp="allt"]');if(!b){const a=q('[data-tgrp="all"]');if(a)a.click();b=q('[data-tgrp="allt"]');}if(b)b.click();}
+function tiles(){return [...D().querySelectorAll('[data-tpl],[data-pub]')].map(b=>b.dataset.tpl?'t:'+b.dataset.tpl:'p:'+b.dataset.pub);}
+function pick(id){let s=id.startsWith('t:')?'[data-tpl="'+id.slice(2)+'"]':'[data-pub="'+id.slice(2)+'"]';let b=q(s);if(!b){openAll();b=q(s);}if(b){b.click();return true}return false}
+function lang(l){const b=q('#lang button[data-l="'+l+'"]');if(b)b.click();}
+function measure(){
+  const box=q('#cardbox');if(!box)return ['no-card'];const card=box.querySelector('.card')||box;const C=card.getBoundingClientRect();
+  const els=[...box.querySelectorAll('.el')].filter(e=>e.textContent.trim()&&e.offsetParent!==null);const r=[],R=[];
+  els.forEach(e=>{const k=(e.dataset.e||e.className).toString().slice(0,10);const a=e.getBoundingClientRect();if(!a.width)return;
+    const out=Math.max(C.left-a.left,a.right-C.right,C.top-a.top,a.bottom-C.bottom);if(out>3)r.push('خارج الكرت:'+k+'('+Math.round(out)+')');
+    const fs=parseFloat(getComputedStyle(e).fontSize)||0;R.push([k,a]);});
+  for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i][1],c=R[j][1];const w=Math.min(a.right,c.right)-Math.max(a.left,c.left),h=Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top);
+    if(w>0&&h>0){const ar=w*h,mn=Math.min(a.width*a.height,c.width*c.height);if(mn>0&&ar/mn>0.2)r.push('تداخل:'+R[i][0]+'+'+R[j][0]);}}
+  return r;}
+async function run(){
+  OUT.textContent='';let n=0;const AG={};
+  for(const l of ['ar','fr']){lang(l);await sleep(500);openAll();await sleep(500);
+    const ids=tiles();
+    for(const id of ids){if(!pick(id))continue;await sleep(160);const m=measure();n++;ST.textContent=n+' … '+l+' '+id;
+      if(m.length){AG[id]=AG[id]||{};m.forEach(x=>{AG[id][x]=AG[id][x]||new Set();AG[id][x].add(l);});}
+      openAll();}}
+  const ks=Object.keys(AG);OUT.textContent='DONE '+n+' فحص، '+ks.length+' تصميم فيه ملاحظة\n'+ks.map(k=>'FLAG '+k+' => '+Object.entries(AG[k]).map(([t,c])=>t+' ['+[...c].join(',')+']').join(' ; ')).join('\n');
+  ST.textContent='DONE';}
+document.getElementById('go').onclick=()=>run().catch(e=>{OUT.textContent='ERROR '+e.message+'\n'+e.stack;ST.textContent='DONE';});
+</script></body></html>
