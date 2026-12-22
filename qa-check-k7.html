@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>فحص التصاميم (مؤقت)</title>
+<style>body{font:14px system-ui;margin:10px}#f{width:1300px;height:900px;border:1px solid #ccc}#out{white-space:pre-wrap;font:12px monospace}</style></head>
+<body>
+<p>صفحة فحص مؤقتة: تمرّ على كل تصميم شهادة وتقيس حجم الكتابة والتداخل. <button id="go">ابدأ</button> <span id="st"></span></p>
+<pre id="out"></pre>
+<iframe id="f" src="certificates-check.html?qa=1"></iframe>
+<script>
+const F=document.getElementById('f'),OUT=document.getElementById('out'),ST=document.getElementById('st');
+const W=()=>F.contentWindow,D=()=>F.contentDocument,E=x=>W().eval(x);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function seg(id,v){const b=D().querySelector('#'+id+' button[data-v="'+v+'"]');if(b)b.click();}
+function keys(){E("S.folder='all';syncTheme()");return [...D().querySelectorAll('#themes .theme[data-k]')].map(b=>b.dataset.k).filter(k=>k!=='none'&&k!=='custom');}
+function pick(k){E("S.folder='all';syncTheme()");const b=D().querySelector('#themes .theme[data-k="'+k+'"]');if(b){b.click();return true}return false}
+function measure(){
+  const L=D().getElementById('layer'),bs=[...L.querySelectorAll('.tb')].filter(b=>b.firstElementChild&&b.firstElementChild.textContent.trim()&&b.offsetParent!==null);
+  const r=[];const rects=[];
+  bs.forEach(b=>{const n=b.firstElementChild,ml=b.classList.contains('ml'),fs0=parseFloat(b.dataset.fs)||0,fs=parseFloat(n.style.fontSize)||fs0;
+    const over=ml?(n.offsetHeight>b.clientHeight+1||n.scrollWidth>b.clientWidth+1):(n.offsetWidth>b.clientWidth+1||n.offsetHeight>b.clientHeight+1);
+    const nm=(b.dataset.k||b.dataset.f||b.className.replace(/\s+/g,'.')).slice(0,20);
+    if(over)r.push(nm+':يفيض');
+    if(fs0&&fs/fs0<0.6)r.push(nm+':صغر '+Math.round(fs)+'/'+Math.round(fs0));
+    if(fs<16)r.push(nm+':صغير جدا '+Math.round(fs)+'px');
+    const q=n.getBoundingClientRect();rects.push([nm,q]);});
+  for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){const a=rects[i][1],c=rects[j][1];const w=Math.min(a.right,c.right)-Math.max(a.left,c.left),h=Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top);
+    if(w>0&&h>0){const ar=w*h,mn=Math.min(a.width*a.height,c.width*c.height);if(mn>0&&ar/mn>0.12)r.push('تداخل '+rects[i][0]+' + '+rects[j][0]);}}
+  return r;}
+async function run(){
+  OUT.textContent='';let n=0,bad=0;const res=[];
+  E("document.querySelector('[id=\"btn-reset\"],button')");
+  for(const o of ['l','p']){seg('seg-orient',o);await sleep(400);
+    for(const lg of ['ar','fr','en']){seg('seg-lang',lg);await sleep(300);
+      const ks=keys();
+      for(const k of ks){
+        const T=E('THEMES')[k];const occs=(T&&T.occ&&T.occ.length)?T.occ:[E('S.occ')];
+        for(const oc of occs){
+          if(!pick(k))continue;seg('seg-occ',oc);E("S.edited={};applyDefaults();render()");await sleep(90);
+          const m=measure();n++;ST.textContent=n+' … '+o+' '+lg+' '+k+' '+oc;
+          if(m.length){bad++;res.push([o,lg,k,(T&&T.name)||k,oc,m.join(' | ')]);}
+        }}}}
+  OUT.textContent='DONE '+n+' فحص، '+bad+' فيها ملاحظة\n'+res.map(x=>'FLAG '+x.join(' ; ')).join('\n');
+  ST.textContent='DONE';
+}
+document.getElementById('go').onclick=()=>run().catch(e=>{OUT.textContent='ERROR '+e.message+'\n'+e.stack;ST.textContent='DONE';});
+</script></body></html>
