@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#fbf7f5">
 <title>الكتالوج</title>
 <style>
@@ -32,7 +32,8 @@ h1{font-size:23px;margin:8px 0 4px;text-align:center}
 .d canvas{width:100%;aspect-ratio:9/16;display:block;background:#3a3034}
 .d .pickB{margin:9px;border:0;border-radius:22px;padding:10px 6px;background:#c25b74;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .msg{text-align:center;color:#7a6570;padding:60px 10px;line-height:1.8}
-.foot{text-align:center;color:#a08a92;font-size:12px;margin:22px 0 10px}
+.foot{text-align:center;color:#a08a92;font-size:13px;font-weight:700;margin:0 auto 10px}
+html,body{touch-action:pan-x pan-y}
 #big{display:none;position:fixed;inset:0;z-index:20;background:#3b2a30b8;padding:14px;align-items:center;justify-content:center}
 #big .box{background:#fbf7f5;border-radius:20px;padding:14px;max-width:420px;width:100%;max-height:96vh;display:flex;flex-direction:column;align-items:center;gap:10px}
 #big h2{margin:2px 0 0;font-size:19px}#big p{margin:0;color:#7a6570;font-size:14px;text-align:center}
@@ -56,7 +57,7 @@ body.biz #big{background:#16264acc}body.biz #big .box{background:#fff}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap"></head><body>
 <script>window.CAT_SITE={biz:true,brand:'لمسة خاصة',wa:'22244005480'}</script>
 <header><div class="top"><b id="brand"></b><div class="lang" id="lang"></div></div><div class="secs" id="secs"></div></header>
-<main><h1 id="title"></h1><p class="lead" id="lead"></p><div class="grid" id="grid"></div><div id="view"><div id="vn"></div><canvas id="vc"></canvas><div class="nav"><button id="prev"></button><span id="pos"></span><button id="next"></button></div><button id="vpick"></button></div><p class="msg" id="state"></p><p class="foot" id="foot"></p></main>
+<main><h1 id="title"></h1><p class="lead" id="lead"></p><p class="foot" id="foot"></p><div class="grid" id="grid"></div><div id="view"><div id="vn"></div><canvas id="vc"></canvas><div class="nav"><button id="prev"></button><span id="pos"></span><button id="next"></button></div><button id="vpick"></button></div><p class="msg" id="state"></p></main>
 <div id="big" role="dialog" aria-modal="true"><div class="box"><h2 id="bigH"></h2><canvas id="bigC"></canvas><p id="bigP"></p><div class="row"><button class="yes" id="bigW"></button><button id="bigX"></button></div></div></div>
 <script type="module">
 const T={
@@ -87,6 +88,11 @@ const cur=()=>pics.filter(p=>!many()||(p.s||0)===sec);let ALL=false;
 const id=(location.hash.slice(1)||new URLSearchParams(location.search).get('k')||'').replace(/[^a-z0-9]/gi,'');
 /* لا حفظ للصور: لا قائمة، لا سحب، لا تحديد */
 for(const ev of['contextmenu','dragstart','selectstart','copy'])document.addEventListener(ev,e=>e.preventDefault());
+/* لا تكبير: لا قرص بإصبعين ولا نقرتين */
+for(const ev of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+{let last=0;document.addEventListener('touchend',e=>{if(e.target.closest('button,a'))return;const n=Date.now();if(n-last<350)e.preventDefault();last=n},{passive:false})}
+addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 const many=()=>cat&&cat.secs&&cat.secs.length>1,secName=p=>many()?cat.secs[p.s||0]:'';
 function langBar(){const b=$('lang');b.textContent='';for(const k of['ar','fr','en']){const x=document.createElement('button');x.textContent=T[k].name;x.className=k===L?'on':'';x.onclick=()=>{L=k;localStorage.setItem('catLang',k);paint()};b.append(x)}}
 function wa(n){const t=T[L],p=pics.find(k=>k.n===n);location.href='https://wa.me/'+cat.wa+'?text='+encodeURIComponent(t.msg(n,cat.title,p?secName(p):'',id))}
@@ -119,11 +125,14 @@ $('bigX').onclick=closeBig;$('big').onclick=e=>{if(e.target===$('big'))closeBig(
 const S=window.CAT_SITE||null;
 /* اسم المشروع بالحروف اللاتينية في الفرنسية والإنجليزية */
 const bn=x=>L!=='ar'&&String(x||'').trim()==='لمسة خاصة'?'Lamsa Khasa':(x||'');
-function off(){const st=$('state');st.textContent=T[L].off;if(ALL){$('brand').textContent='';return}if(S&&S.brand)$('brand').textContent=bn(S.brand);if(S&&S.wa){const a=document.createElement('a');a.href='https://wa.me/'+S.wa;a.className='offwa';a.textContent=(L==='ar'?'واتساب ':'WhatsApp ')+'\u2066'+S.wa.slice(-8).replace(/(\d\d)(?=\d)/g,'$1 ')+'\u2069';st.append(document.createElement('br'),a)}}
+let WATCH=null;
+function off(){if(WATCH)WATCH();const st=$('state');st.textContent=T[L].off;if(ALL){$('brand').textContent='';return}if(S&&S.brand)$('brand').textContent=bn(S.brand);if(S&&S.wa){const a=document.createElement('a');a.href='https://wa.me/'+S.wa;a.className='offwa';a.textContent=(L==='ar'?'واتساب ':'WhatsApp ')+'\u2066'+S.wa.slice(-8).replace(/(\d\d)(?=\d)/g,'$1 ')+'\u2069';st.append(document.createElement('br'),a)}}
 async function start(){if(S&&S.biz){document.body.classList.add('biz')}langBar();$('state').textContent=T[L].loading;
  if(!id){off();return}
  try{const[app,fs]=await Promise.all(['app','firestore-lite'].map(n=>import((/demo/.test(location.search)?'./catalog-demo/v3/firebase-':'https://www.gstatic.com/firebasejs/13.5.0/firebase-')+n+'.js')));
   const CFG={apiKey:'AIzaSyDR8TjrKONGnyepjkNjsiJCZXjdvaFgibE',authDomain:'filter-maker-9e1b9.firebaseapp.com',projectId:'filter-maker-9e1b9',appId:'1:458394373254:web:e486dad0dfc72c70ad1507'},a=app.initializeApp(CFG),db=fs.getFirestore(a);
+  /* إذا كان الرابط متوقفاً: تنتظر الصفحة، وحين يُشغَّل الرابط من التطبيق تُفتح وحدها */
+  {let on=false;WATCH=()=>{if(on||/demo/.test(location.search))return;on=true;const t0=Date.now(),tick=async()=>{if(Date.now()-t0>20*60e3)return;try{const s=await fs.getDoc(fs.doc(db,'catalogs',id));const x=s.exists()&&s.data();if(x&&x.on&&!x.del&&!(x.once&&x.used)){location.reload();return}}catch(e){}setTimeout(tick,document.hidden?15000:4000)};setTimeout(tick,4000)}}
   let s;try{s=await fs.getDoc(fs.doc(db,'catalogs',id))}catch(e){s=null}
   if(s&&s.exists()&&s.data().all)ALL=true;
   if(!s||!s.exists()||!s.data().on||(s.data().once&&s.data().used)){off();return}
