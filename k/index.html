@@ -109,7 +109,7 @@ addEventListener('keydown',e=>{if($('big').style.display==='flex')return;const r
 {let x0=null;$('view').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});$('view').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<40)return;const rtl=T[L].dir==='rtl';go((dx<0)===rtl?1:-1)})}
 function paint(){const t=T[L];document.documentElement.lang=L;document.documentElement.dir=t.dir;langBar();
  $('lead').textContent=cat?(ALL?(t.leadAll||t.lead):t.lead)+(cat.once?' '+t.once:''):'';$('foot').textContent=cat?t.foot:'';$('bigW').textContent=t.yes;$('bigX').textContent=t.close;$('bigP').textContent=ALL?'':t.ask;$('bigW').style.display=ALL?'none':'';$('bigP').style.display=ALL?'none':'';
- if(cat){$('title').textContent=t.title(tr(cat.title));document.title=t.title(tr(cat.title));$('brand').textContent=cat.brand||''}
+ if(cat){$('title').textContent=t.title(tr(cat.title));document.title=t.title(tr(cat.title));$('brand').textContent=bn(cat.brand)}else if(S&&S.brand&&!ALL&&$('brand').textContent)$('brand').textContent=bn(S.brand);
  $('prev').textContent=t.prev;$('next').textContent=t.next;$('vpick').textContent=t.pick;if(cat&&cur().length){const p=cur()[at];if(p)$('vn').textContent=t.no+' '+p.n}
  if(bigN){const p=pics.find(k=>k.n===bigN);$('bigH').textContent=t.no+' '+bigN+(p&&secName(p)?' · '+tr(secName(p)):'')}
  if(cat){secBar();document.querySelectorAll('.gsec').forEach(h=>{const i=+h.id.slice(1);if(h.firstChild)h.firstChild.textContent=tr(cat.secs[i])})}}
@@ -117,7 +117,9 @@ async function ask(n){bigN=n;const p=pics.find(k=>k.n===n);if(!p)return;await dr
 const closeBig=()=>{$('big').style.display='none';bigN=0};
 $('bigX').onclick=closeBig;$('big').onclick=e=>{if(e.target===$('big'))closeBig()};$('bigW').onclick=()=>wa(bigN);
 const S=window.CAT_SITE||null;
-function off(){const st=$('state');st.textContent=T[L].off;if(ALL){$('brand').textContent='';return}if(S&&S.brand)$('brand').textContent=S.brand;if(S&&S.wa){const a=document.createElement('a');a.href='https://wa.me/'+S.wa;a.className='offwa';a.textContent=(L==='ar'?'واتساب ':'WhatsApp ')+'\u2066'+S.wa.slice(-8).replace(/(\d\d)(?=\d)/g,'$1 ')+'\u2069';st.append(document.createElement('br'),a)}}
+/* اسم المشروع بالحروف اللاتينية في الفرنسية والإنجليزية */
+const bn=x=>L!=='ar'&&String(x||'').trim()==='لمسة خاصة'?'Lamsa Khasa':(x||'');
+function off(){const st=$('state');st.textContent=T[L].off;if(ALL){$('brand').textContent='';return}if(S&&S.brand)$('brand').textContent=bn(S.brand);if(S&&S.wa){const a=document.createElement('a');a.href='https://wa.me/'+S.wa;a.className='offwa';a.textContent=(L==='ar'?'واتساب ':'WhatsApp ')+'\u2066'+S.wa.slice(-8).replace(/(\d\d)(?=\d)/g,'$1 ')+'\u2069';st.append(document.createElement('br'),a)}}
 async function start(){if(S&&S.biz){document.body.classList.add('biz')}langBar();$('state').textContent=T[L].loading;
  if(!id){off();return}
  try{const[app,fs]=await Promise.all(['app','firestore-lite'].map(n=>import((/demo/.test(location.search)?'./catalog-demo/v3/firebase-':'https://www.gstatic.com/firebasejs/13.5.0/firebase-')+n+'.js')));
