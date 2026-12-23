@@ -73,6 +73,15 @@ const T={
   foot:'Designs are shown for preview only. Copying is not allowed.',once:'This link opens only once. If you leave it, it will not work again.',title:t=>t+' designs',
   msg:(n,t,s,k)=>`Hello, I want design number ${n}${s?' from the "'+s+'" folder':''} in the "${t}" catalogue. (catalogue code: ${k})`}};
 const $=id=>document.getElementById(id);
+/* أسماء المناسبات والمجلدات بالفرنسية والإنجليزية (ما ليس هنا يبقى كما كُتب) */
+const DICT={'زفاف':['Mariage','Wedding'],'الزواج':['Mariage','Wedding'],'خطوبة':['Fiançailles','Engagement'],'بسيط':['Simple','Simple'],'إطارات':['Cadres','Frames'],'تقويم':['Calendrier','Calendar'],
+ 'حروف كبيرة':['Grandes lettres','Big letters'],'زهور':['Fleurs','Flowers'],'زينة وإضاءة':['Décor et lumières','Decor and lights'],'بلا عبارة':['Sans texte','No wording'],'تخرج':['Remise de diplôme','Graduation'],
+ 'ديني وأعياد':['Religion et fêtes','Religious and holidays'],'مولود وعيد ميلاد':['Naissance et anniversaire','Newborn and birthday'],'تهاني العائلة':['Félicitations familiales','Family congratulations'],
+ 'الحنة':['Henné','Henna'],'ذكرى الزواج':['Anniversaire de mariage','Wedding anniversary'],'رأس السنة':['Nouvel an','New Year'],'مولود':['Naissance','Newborn'],'بنت':['Fille','Girl'],'ولد':['Garçon','Boy'],
+ 'تقويم بنت':['Calendrier fille','Girl calendar'],'تقويم ولد':['Calendrier garçon','Boy calendar'],'كثير بنت':['Plus, fille','More, girl'],'كثير ولد':['Plus, garçon','More, boy'],'نجاح':['Réussite','Success'],
+ 'الرجوع':['Remariage','Remarriage'],'كل المناسبات':['Toutes les occasions','All occasions'],'جديد':['Nouveau','New'],'عيد ميلاد':['Anniversaire','Birthday'],'العيد':['Aïd','Eid'],'رمضان':['Ramadan','Ramadan']};
+const tr=x=>{x=String(x||'');if(L==='ar')return x;const k=L==='fr'?0:1,one=w=>{w=w.trim();return DICT[w]?DICT[w][k]:w};return DICT[x.trim()]?one(x):x.split(/\s+(-|›)\s+/).map(w=>w==='-'||w==='›'?w:one(w)).join(' ').replace(/ (-|›) /g,' $1 ')};
+
 let L=localStorage.getItem('catLang')||'ar',cat=null,pics=[],sec=0,bigN=0,at=0;
 const cur=()=>pics.filter(p=>!many()||(p.s||0)===sec);let ALL=false;
 const id=(location.hash.slice(1)||new URLSearchParams(location.search).get('k')||'').replace(/[^a-z0-9]/gi,'');
@@ -83,13 +92,13 @@ function langBar(){const b=$('lang');b.textContent='';for(const k of['ar','fr','
 function wa(n){const t=T[L],p=pics.find(k=>k.n===n);location.href='https://wa.me/'+cat.wa+'?text='+encodeURIComponent(t.msg(n,cat.title,p?secName(p):'',id))}
 function draw(cv,src){return new Promise(ok=>{const im=new Image();im.onload=()=>{cv.width=im.width;cv.height=im.height;cv.getContext('2d').drawImage(im,0,0);ok()};im.onerror=ok;im.src=src})}
 function gridAll(){ALL=true;$('view').style.display='none';const g=$('grid');g.className='grid on';g.textContent='';
- cat.secs.forEach((name,i)=>{const l=pics.filter(p=>(p.s||0)===i);if(!l.length)return;const h=document.createElement('h2');h.className='gsec';h.id='g'+i;h.textContent=name;const c=document.createElement('span');c.textContent='('+l.length+')';h.append(c);
+ cat.secs.forEach((name,i)=>{const l=pics.filter(p=>(p.s||0)===i);if(!l.length)return;const h=document.createElement('h2');h.className='gsec';h.id='g'+i;h.textContent=tr(name);const c=document.createElement('span');c.textContent='('+l.length+')';h.append(c);
   const w=document.createElement('div');w.className='gwrap';for(const p of l){const d=document.createElement('div');d.className='d';const n=document.createElement('div');n.className='n';n.textContent=p.n;const cv=document.createElement('canvas');d.append(n,cv);d.onclick=()=>ask(p.n);w.append(d);
    new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();draw(cv,p.img)}},{rootMargin:'400px'}).observe(cv)}
   g.append(h,w)})}
 function secBar(){const b=$('secs');b.textContent='';if(!many()){b.style.display='none';return}b.style.display='flex';
- if(ALL){cat.secs.forEach((name,i)=>{const x=document.createElement('button'),c=document.createElement('span');x.textContent=name;c.textContent=pics.filter(p=>(p.s||0)===i).length;x.append(c);x.onclick=()=>{const h=$('g'+i);if(h)h.scrollIntoView({behavior:'smooth',block:'start'})};b.append(x)});return}
- cat.secs.forEach((name,i)=>{const x=document.createElement('button'),c=document.createElement('span');x.textContent=name;c.textContent=pics.filter(p=>(p.s||0)===i).length;x.append(c);x.className=i===sec?'on':'';
+ if(ALL){cat.secs.forEach((name,i)=>{const x=document.createElement('button'),c=document.createElement('span');x.textContent=tr(name);c.textContent=pics.filter(p=>(p.s||0)===i).length;x.append(c);x.onclick=()=>{const h=$('g'+i);if(h)h.scrollIntoView({behavior:'smooth',block:'start'})};b.append(x)});return}
+ cat.secs.forEach((name,i)=>{const x=document.createElement('button'),c=document.createElement('span');x.textContent=tr(name);c.textContent=pics.filter(p=>(p.s||0)===i).length;x.append(c);x.className=i===sec?'on':'';
   x.onclick=()=>{sec=i;at=0;secBar();showOne()};b.append(x)})}
 function showSec(){showOne()}
 async function showOne(){const l=cur();if(!l.length||!cat){$('view').style.display='none';return}$('view').style.display='flex';at=Math.max(0,Math.min(at,l.length-1));const p=l[at],t=T[L];
@@ -100,9 +109,10 @@ addEventListener('keydown',e=>{if($('big').style.display==='flex')return;const r
 {let x0=null;$('view').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});$('view').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<40)return;const rtl=T[L].dir==='rtl';go((dx<0)===rtl?1:-1)})}
 function paint(){const t=T[L];document.documentElement.lang=L;document.documentElement.dir=t.dir;langBar();
  $('lead').textContent=cat?(ALL?(t.leadAll||t.lead):t.lead)+(cat.once?' '+t.once:''):'';$('foot').textContent=cat?t.foot:'';$('bigW').textContent=t.yes;$('bigX').textContent=t.close;$('bigP').textContent=ALL?'':t.ask;$('bigW').style.display=ALL?'none':'';$('bigP').style.display=ALL?'none':'';
- if(cat){$('title').textContent=t.title(cat.title);document.title=t.title(cat.title);$('brand').textContent=cat.brand||''}
+ if(cat){$('title').textContent=t.title(tr(cat.title));document.title=t.title(tr(cat.title));$('brand').textContent=cat.brand||''}
  $('prev').textContent=t.prev;$('next').textContent=t.next;$('vpick').textContent=t.pick;if(cat&&cur().length){const p=cur()[at];if(p)$('vn').textContent=t.no+' '+p.n}
- if(bigN){const p=pics.find(k=>k.n===bigN);$('bigH').textContent=t.no+' '+bigN+(p&&secName(p)?' · '+secName(p):'')}}
+ if(bigN){const p=pics.find(k=>k.n===bigN);$('bigH').textContent=t.no+' '+bigN+(p&&secName(p)?' · '+tr(secName(p)):'')}
+ if(cat){secBar();document.querySelectorAll('.gsec').forEach(h=>{const i=+h.id.slice(1);if(h.firstChild)h.firstChild.textContent=tr(cat.secs[i])})}}
 async function ask(n){bigN=n;const p=pics.find(k=>k.n===n);if(!p)return;await draw($('bigC'),p.img);paint();$('big').style.display='flex'}
 const closeBig=()=>{$('big').style.display='none';bigN=0};
 $('bigX').onclick=closeBig;$('big').onclick=e=>{if(e.target===$('big'))closeBig()};$('bigW').onclick=()=>wa(bigN);
@@ -111,7 +121,7 @@ function off(){const st=$('state');st.textContent=T[L].off;if(ALL){$('brand').te
 async function start(){if(S&&S.biz){document.body.classList.add('biz')}langBar();$('state').textContent=T[L].loading;
  if(!id){off();return}
  try{const[app,fs]=await Promise.all(['app','firestore-lite'].map(n=>import((/demo/.test(location.search)?'./catalog-demo/v3/firebase-':'https://www.gstatic.com/firebasejs/13.5.0/firebase-')+n+'.js')));
-  const a=app.initializeApp({apiKey:'AIzaSyDR8TjrKONGnyepjkNjsiJCZXjdvaFgibE',authDomain:'filter-maker-9e1b9.firebaseapp.com',projectId:'filter-maker-9e1b9',appId:'1:458394373254:web:e486dad0dfc72c70ad1507'}),db=fs.getFirestore(a);
+  const CFG={apiKey:'AIzaSyDR8TjrKONGnyepjkNjsiJCZXjdvaFgibE',authDomain:'filter-maker-9e1b9.firebaseapp.com',projectId:'filter-maker-9e1b9',appId:'1:458394373254:web:e486dad0dfc72c70ad1507'},a=app.initializeApp(CFG),db=fs.getFirestore(a);
   let s;try{s=await fs.getDoc(fs.doc(db,'catalogs',id))}catch(e){s=null}
   if(s&&s.exists()&&s.data().all)ALL=true;
   if(!s||!s.exists()||!s.data().on||(s.data().once&&s.data().used)){off();return}
@@ -119,7 +129,11 @@ async function start(){if(S&&S.biz){document.body.classList.add('biz')}langBar()
   cat=s.data();if(cat.theme==='biz')document.body.classList.add('biz');const q=await fs.getDocs(fs.collection(db,'catalogs',id,'p'));q.forEach(d=>pics.push(d.data()));pics.sort((a,b)=>a.n-b.n);
   /* رابط المرة الواحدة: يُغلق بعد هذه الزيارة */
   if(cat.once)try{await fs.updateDoc(fs.doc(db,'catalogs',id),{used:true,usedAt:Date.now()})}catch(e){}
-  if(cat.once){const end=()=>{$('view').style.display='none';$('grid').textContent='';$('vc').width=1;$('secs').textContent='';closeBig();$('lead').textContent='';$('title').textContent='';pics=[];cat=null;off()};document.addEventListener('visibilitychange',()=>{if(document.hidden)end()});addEventListener('pagehide',end)}
+  const once=!!cat.once;let done=false;const end=()=>{if(done)return;done=true;$('view').style.display='none';$('grid').textContent='';$('vc').width=1;$('secs').textContent='';closeBig();$('lead').textContent='';$('title').textContent='';pics=[];cat=null;off()};
+  /* رابط المرة الواحدة: يُغلق عند الخروج، أو سحب قائمة الهاتف، أو الانتقال لتطبيق آخر */
+  if(cat.once){document.addEventListener('visibilitychange',()=>{if(document.hidden)end()});addEventListener('pagehide',end);addEventListener('blur',end);document.addEventListener('freeze',end)}
+  /* إيقاف الرابط أو حذفه من التطبيق يغلق الصفحة المفتوحة فوراً دون إعادة تحميل */
+  if(!/demo/.test(location.search))import('https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js').then(F=>{const d2=F.getFirestore(app.initializeApp(CFG,'live'));F.onSnapshot(F.doc(d2,'catalogs',id),d=>{const x=d.exists()&&d.data();if(!x||!x.on||x.del)end()},e=>{if(!once&&e&&/permission|not-found/.test(e.code||''))end()})}).catch(e=>console.warn(e));
   $('state').textContent='';if(cat.all)gridAll();secBar();
   paint();if(!ALL)showOne()}
  catch(e){console.warn(e);$('state').textContent=T[L].err}}
