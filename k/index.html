@@ -49,6 +49,10 @@ body.biz .nav button{border-color:#e7dfcb}body.biz #pos{color:#5a6584}body.biz #
 body.biz .d .pickB,body.biz #vpick,body.biz #big button.yes{background:linear-gradient(90deg,#d6b568,#e8c77a);color:#16264a;border-color:#d6b568}
 body.biz #big{background:#16264acc}body.biz #big .box{background:#fff}
 .offwa{display:inline-block;margin-top:16px;padding:12px 26px;border-radius:999px;border:1px solid #e7dfcb;color:inherit;text-decoration:none;font-weight:700}html:has(body.biz){background:#fff}body.biz .offwa{background:linear-gradient(90deg,#d6b568,#e8c77a);color:#16264a;border-color:#d6b568}
+/* كتالوج الشركاء: كل التصاميم معاً */
+#grid.on{display:block}.gsec{margin:18px 0 6px;font-size:18px;font-weight:800;scroll-margin-top:110px}.gsec span{font-weight:400;font-size:13px;opacity:.7;margin-inline-start:6px}
+.gwrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+@media(max-width:520px){.gwrap{grid-template-columns:repeat(3,1fr);gap:6px}.d .n{font-size:14px;padding:4px 0}}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap"></head><body>
 <script>window.CAT_SITE={biz:true,brand:'لمسة خاصة',wa:'22244005480'}</script>
 <header><div class="top"><b id="brand"></b><div class="lang" id="lang"></div></div><div class="secs" id="secs"></div></header>
@@ -56,21 +60,21 @@ body.biz #big{background:#16264acc}body.biz #big .box{background:#fff}
 <div id="big" role="dialog" aria-modal="true"><div class="box"><h2 id="bigH"></h2><canvas id="bigC"></canvas><p id="bigP"></p><div class="row"><button class="yes" id="bigW"></button><button id="bigX"></button></div></div></div>
 <script type="module">
 const T={
- ar:{dir:'rtl',name:'العربية',lead:'اختاروا المجلد، ثم تنقّلوا بين التصاميم واحداً واحداً. عندما يعجبكم تصميم اضغطوا «اختيار هذا التصميم» فتصلنا رسالتكم على واتساب.',pick:'اختيار هذا التصميم',prev:'السابق',next:'التالي',yes:'نعم، أرسلوه على واتساب',close:'رجوع',
+ ar:{dir:'rtl',name:'العربية',leadAll:'كل التصاميم هنا معاً. اضغطوا على اسم المجلد للانتقال إليه، واضغطوا على أي تصميم لتكبيره.',lead:'اختاروا المجلد، ثم تنقّلوا بين التصاميم واحداً واحداً. عندما يعجبكم تصميم اضغطوا «اختيار هذا التصميم» فتصلنا رسالتكم على واتساب.',pick:'اختيار هذا التصميم',prev:'السابق',next:'التالي',yes:'نعم، أرسلوه على واتساب',close:'رجوع',
   ask:'هل هذا هو التصميم الذي تريدونه؟',no:'تصميم',loading:'جار تحميل التصاميم...',off:'هذا الرابط غير متاح الآن. تواصلوا معنا على واتساب.',err:'تعذر التحميل. تأكدوا من الإنترنت ثم أعيدوا فتح الرابط.',
   foot:'التصاميم للعرض فقط، ونسخها غير مسموح.',once:'هذا الرابط يُفتح مرة واحدة فقط. إذا خرجتم منه لن يعمل مرة أخرى.',title:t=>'تصاميم '+t,
   msg:(n,t,s,k)=>`السلام عليكم، أريد التصميم رقم ${n}${s?' من قسم «'+s+'»':''} في كتالوج «${t}». (رمز الكتالوج: ${k})`},
- fr:{dir:'ltr',name:'Français',lead:'Choisissez un dossier, puis parcourez les modèles un par un. Quand un modèle vous plaît, appuyez sur « Choisir ce modèle » : votre message nous arrive sur WhatsApp.',pick:'Choisir ce modèle',prev:'Précédent',next:'Suivant',yes:'Oui, envoyer sur WhatsApp',close:'Retour',
+ fr:{dir:'ltr',name:'Français',leadAll:'Tous les modèles sont ici. Touchez un dossier pour y aller, et un modèle pour l agrandir.',lead:'Choisissez un dossier, puis parcourez les modèles un par un. Quand un modèle vous plaît, appuyez sur « Choisir ce modèle » : votre message nous arrive sur WhatsApp.',pick:'Choisir ce modèle',prev:'Précédent',next:'Suivant',yes:'Oui, envoyer sur WhatsApp',close:'Retour',
   ask:'Est-ce bien le modèle que vous voulez ?',no:'Modèle',loading:'Chargement des modèles...',off:"Ce lien n'est plus disponible. Contactez-nous sur WhatsApp.",err:'Chargement impossible. Vérifiez internet puis rouvrez le lien.',
   foot:'Modèles présentés pour aperçu uniquement, copie interdite.',once:'Ce lien ne s’ouvre qu’une seule fois. Si vous le quittez, il ne marchera plus.',title:t=>'Modèles : '+t,
   msg:(n,t,s,k)=>`Bonjour, je veux le modèle n° ${n}${s?' (dossier « '+s+' »)':''} du catalogue « ${t} ». (code : ${k})`},
- en:{dir:'ltr',name:'English',lead:'Pick a folder, then go through the designs one by one. When you like one, tap "Choose this design" and your message reaches us on WhatsApp.',pick:'Choose this design',prev:'Previous',next:'Next',yes:'Yes, send on WhatsApp',close:'Back',
+ en:{dir:'ltr',name:'English',leadAll:'All designs are here together. Tap a folder name to jump to it, and tap any design to see it larger.',lead:'Pick a folder, then go through the designs one by one. When you like one, tap "Choose this design" and your message reaches us on WhatsApp.',pick:'Choose this design',prev:'Previous',next:'Next',yes:'Yes, send on WhatsApp',close:'Back',
   ask:'Is this the design you want?',no:'Design',loading:'Loading designs...',off:'This link is not available now. Contact us on WhatsApp.',err:"Couldn't load. Check your internet and open the link again.",
   foot:'Designs are shown for preview only. Copying is not allowed.',once:'This link opens only once. If you leave it, it will not work again.',title:t=>t+' designs',
   msg:(n,t,s,k)=>`Hello, I want design number ${n}${s?' from the "'+s+'" folder':''} in the "${t}" catalogue. (catalogue code: ${k})`}};
 const $=id=>document.getElementById(id);
 let L=localStorage.getItem('catLang')||'ar',cat=null,pics=[],sec=0,bigN=0,at=0;
-const cur=()=>pics.filter(p=>!many()||(p.s||0)===sec);
+const cur=()=>pics.filter(p=>!many()||(p.s||0)===sec);let ALL=false;
 const id=(location.hash.slice(1)||new URLSearchParams(location.search).get('k')||'').replace(/[^a-z0-9]/gi,'');
 /* لا حفظ للصور: لا قائمة، لا سحب، لا تحديد */
 for(const ev of['contextmenu','dragstart','selectstart','copy'])document.addEventListener(ev,e=>e.preventDefault());
@@ -78,7 +82,13 @@ const many=()=>cat&&cat.secs&&cat.secs.length>1,secName=p=>many()?cat.secs[p.s||
 function langBar(){const b=$('lang');b.textContent='';for(const k of['ar','fr','en']){const x=document.createElement('button');x.textContent=T[k].name;x.className=k===L?'on':'';x.onclick=()=>{L=k;localStorage.setItem('catLang',k);paint()};b.append(x)}}
 function wa(n){const t=T[L],p=pics.find(k=>k.n===n);location.href='https://wa.me/'+cat.wa+'?text='+encodeURIComponent(t.msg(n,cat.title,p?secName(p):'',id))}
 function draw(cv,src){return new Promise(ok=>{const im=new Image();im.onload=()=>{cv.width=im.width;cv.height=im.height;cv.getContext('2d').drawImage(im,0,0);ok()};im.onerror=ok;im.src=src})}
+function gridAll(){ALL=true;$('view').style.display='none';const g=$('grid');g.className='grid on';g.textContent='';
+ cat.secs.forEach((name,i)=>{const l=pics.filter(p=>(p.s||0)===i);if(!l.length)return;const h=document.createElement('h2');h.className='gsec';h.id='g'+i;h.textContent=name;const c=document.createElement('span');c.textContent='('+l.length+')';h.append(c);
+  const w=document.createElement('div');w.className='gwrap';for(const p of l){const d=document.createElement('div');d.className='d';const n=document.createElement('div');n.className='n';n.textContent=p.n;const cv=document.createElement('canvas');d.append(n,cv);d.onclick=()=>ask(p.n);w.append(d);
+   new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();draw(cv,p.img)}},{rootMargin:'400px'}).observe(cv)}
+  g.append(h,w)})}
 function secBar(){const b=$('secs');b.textContent='';if(!many()){b.style.display='none';return}b.style.display='flex';
+ if(ALL){cat.secs.forEach((name,i)=>{const x=document.createElement('button'),c=document.createElement('span');x.textContent=name;c.textContent=pics.filter(p=>(p.s||0)===i).length;x.append(c);x.onclick=()=>{const h=$('g'+i);if(h)h.scrollIntoView({behavior:'smooth',block:'start'})};b.append(x)});return}
  cat.secs.forEach((name,i)=>{const x=document.createElement('button'),c=document.createElement('span');x.textContent=name;c.textContent=pics.filter(p=>(p.s||0)===i).length;x.append(c);x.className=i===sec?'on':'';
   x.onclick=()=>{sec=i;at=0;secBar();showOne()};b.append(x)})}
 function showSec(){showOne()}
@@ -89,7 +99,7 @@ $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('vpick').onclick=()=>
 addEventListener('keydown',e=>{if($('big').style.display==='flex')return;const rtl=T[L].dir==='rtl';if(e.key==='ArrowLeft')go(rtl?1:-1);if(e.key==='ArrowRight')go(rtl?-1:1)});
 {let x0=null;$('view').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});$('view').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<40)return;const rtl=T[L].dir==='rtl';go((dx<0)===rtl?1:-1)})}
 function paint(){const t=T[L];document.documentElement.lang=L;document.documentElement.dir=t.dir;langBar();
- $('lead').textContent=cat?t.lead+(cat.once?' '+t.once:''):'';$('foot').textContent=cat?t.foot:'';$('bigW').textContent=t.yes;$('bigX').textContent=t.close;$('bigP').textContent=t.ask;
+ $('lead').textContent=cat?(ALL?(t.leadAll||t.lead):t.lead)+(cat.once?' '+t.once:''):'';$('foot').textContent=cat?t.foot:'';$('bigW').textContent=t.yes;$('bigX').textContent=t.close;$('bigP').textContent=ALL?'':t.ask;$('bigW').style.display=ALL?'none':'';$('bigP').style.display=ALL?'none':'';
  if(cat){$('title').textContent=t.title(cat.title);document.title=t.title(cat.title);$('brand').textContent=cat.brand||''}
  $('prev').textContent=t.prev;$('next').textContent=t.next;$('vpick').textContent=t.pick;if(cat&&cur().length){const p=cur()[at];if(p)$('vn').textContent=t.no+' '+p.n}
  if(bigN){const p=pics.find(k=>k.n===bigN);$('bigH').textContent=t.no+' '+bigN+(p&&secName(p)?' · '+secName(p):'')}}
@@ -97,20 +107,21 @@ async function ask(n){bigN=n;const p=pics.find(k=>k.n===n);if(!p)return;await dr
 const closeBig=()=>{$('big').style.display='none';bigN=0};
 $('bigX').onclick=closeBig;$('big').onclick=e=>{if(e.target===$('big'))closeBig()};$('bigW').onclick=()=>wa(bigN);
 const S=window.CAT_SITE||null;
-function off(){const st=$('state');st.textContent=T[L].off;if(S&&S.wa){const a=document.createElement('a');a.href='https://wa.me/'+S.wa;a.className='offwa';a.textContent=(L==='ar'?'واتساب ':'WhatsApp ')+'\u2066'+S.wa.slice(-8).replace(/(\d\d)(?=\d)/g,'$1 ')+'\u2069';st.append(document.createElement('br'),a)}}
-async function start(){if(S&&S.biz){document.body.classList.add('biz');$('brand').textContent=S.brand||''}langBar();$('state').textContent=T[L].loading;
+function off(){const st=$('state');st.textContent=T[L].off;if(ALL){$('brand').textContent='';return}if(S&&S.brand)$('brand').textContent=S.brand;if(S&&S.wa){const a=document.createElement('a');a.href='https://wa.me/'+S.wa;a.className='offwa';a.textContent=(L==='ar'?'واتساب ':'WhatsApp ')+'\u2066'+S.wa.slice(-8).replace(/(\d\d)(?=\d)/g,'$1 ')+'\u2069';st.append(document.createElement('br'),a)}}
+async function start(){if(S&&S.biz){document.body.classList.add('biz')}langBar();$('state').textContent=T[L].loading;
  if(!id){off();return}
  try{const[app,fs]=await Promise.all(['app','firestore-lite'].map(n=>import((/demo/.test(location.search)?'./catalog-demo/v3/firebase-':'https://www.gstatic.com/firebasejs/13.5.0/firebase-')+n+'.js')));
   const a=app.initializeApp({apiKey:'AIzaSyDR8TjrKONGnyepjkNjsiJCZXjdvaFgibE',authDomain:'filter-maker-9e1b9.firebaseapp.com',projectId:'filter-maker-9e1b9',appId:'1:458394373254:web:e486dad0dfc72c70ad1507'}),db=fs.getFirestore(a);
   let s;try{s=await fs.getDoc(fs.doc(db,'catalogs',id))}catch(e){s=null}
+  if(s&&s.exists()&&s.data().all)ALL=true;
   if(!s||!s.exists()||!s.data().on||(s.data().once&&s.data().used)){off();return}
   if(S&&S.biz&&s.data().theme!=='biz'){off();return}
   cat=s.data();if(cat.theme==='biz')document.body.classList.add('biz');const q=await fs.getDocs(fs.collection(db,'catalogs',id,'p'));q.forEach(d=>pics.push(d.data()));pics.sort((a,b)=>a.n-b.n);
   /* رابط المرة الواحدة: يُغلق بعد هذه الزيارة */
   if(cat.once)try{await fs.updateDoc(fs.doc(db,'catalogs',id),{used:true,usedAt:Date.now()})}catch(e){}
-  if(cat.once){const end=()=>{$('view').style.display='none';$('vc').width=1;$('secs').textContent='';closeBig();$('lead').textContent='';$('title').textContent='';pics=[];cat=null;off()};document.addEventListener('visibilitychange',()=>{if(document.hidden)end()});addEventListener('pagehide',end)}
-  $('state').textContent='';secBar();
-  paint();showOne()}
+  if(cat.once){const end=()=>{$('view').style.display='none';$('grid').textContent='';$('vc').width=1;$('secs').textContent='';closeBig();$('lead').textContent='';$('title').textContent='';pics=[];cat=null;off()};document.addEventListener('visibilitychange',()=>{if(document.hidden)end()});addEventListener('pagehide',end)}
+  $('state').textContent='';if(cat.all)gridAll();secBar();
+  paint();if(!ALL)showOne()}
  catch(e){console.warn(e);$('state').textContent=T[L].err}}
 start();
 </script>
