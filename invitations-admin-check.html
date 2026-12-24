@@ -2974,4 +2974,33 @@ function save(v){var d=db();if(!d){say('لم يتصل بالقاعدة بعد، 
 document.getElementById('mk-vsave').addEventListener('click',function(){var v=u.value.trim();if(!/^https:\/\/[^\s]+$/i.test(v)){say('الرابط يجب أن يبدأ بـ https://',1);return}save(v)});
 document.getElementById('mk-vclr').addEventListener('click',function(){u.value='';save('')});
 })();
-</script><script>(function(){function set(v){try{kPdf.bleed=!!v;}catch(_){}}document.addEventListener('change',function(e){if(e.target&&e.target.id==='m-top'){try{kPdf.top=parseFloat(e.target.value);localStorage.setItem('kTop',e.target.value);}catch(_){}}if(e.target&&e.target.id==='m-rot'){try{kPdf.rot=e.target.checked;localStorage.setItem('kRot',e.target.checked?'1':'0');}catch(_){}}if(e.target&&e.target.id==='m-bleed'){set(e.target.checked);try{localStorage.setItem('kBleed',e.target.checked?'1':'0');}catch(_){}}});window.addEventListener('load',function(){var v=false;try{v=localStorage.getItem('kBleed')==='1';}catch(_){}var c=document.getElementById('m-bleed');if(c)c.checked=v;set(v);try{var rr=localStorage.getItem('kRot')==='1',rc=document.getElementById('m-rot');if(rc)rc.checked=rr;kPdf.rot=rr;}catch(_){}try{var t=localStorage.getItem('kTop');var ts=document.getElementById('m-top');if(t!==null&&ts){ts.value=t;kPdf.top=parseFloat(t);}}catch(_){}});})();</script></body></html>
+</script><script>(function(){function set(v){try{kPdf.bleed=!!v;}catch(_){}}document.addEventListener('change',function(e){if(e.target&&e.target.id==='m-top'){try{kPdf.top=parseFloat(e.target.value);localStorage.setItem('kTop',e.target.value);}catch(_){}}if(e.target&&e.target.id==='m-rot'){try{kPdf.rot=e.target.checked;localStorage.setItem('kRot',e.target.checked?'1':'0');}catch(_){}}if(e.target&&e.target.id==='m-bleed'){set(e.target.checked);try{localStorage.setItem('kBleed',e.target.checked?'1':'0');}catch(_){}}});window.addEventListener('load',function(){var v=false;try{v=localStorage.getItem('kBleed')==='1';}catch(_){}var c=document.getElementById('m-bleed');if(c)c.checked=v;set(v);try{var rr=localStorage.getItem('kRot')==='1',rc=document.getElementById('m-rot');if(rc)rc.checked=rr;kPdf.rot=rr;}catch(_){}try{var t=localStorage.getItem('kTop');var ts=document.getElementById('m-top');if(t!==null&&ts){ts.value=t;kPdf.top=parseFloat(t);}}catch(_){}});})();</script><style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#kmdl{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:99999;background:#fff;color:#14203f;border:1px solid #d9c9a3;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px;display:grid;gap:10px;font:15px system-ui,sans-serif;direction:rtl}
+#kmdl[hidden]{display:none}#kmdl b{font-size:16px}#kmdl .r{display:flex;gap:8px;flex-wrap:wrap}
+#kmdl button,#kmdl a{flex:1 1 30%;min-height:44px;border-radius:12px;border:1px solid #14203f;background:#fff;color:#14203f;font:700 15px system-ui,sans-serif;text-decoration:none;display:flex;align-items:center;justify-content:center;padding:0 10px}
+#kmdl .p{background:#14203f;color:#fff}</style>
+<script>(function(){
+/* phones: a file made after a wait (PDF, ZIP, image) may not open by itself, so it is also offered here to save, share or open with a tap */
+var touch=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||/[?&]kmdl=1/.test(location.search);if(!touch)return;
+var box=null,cur=null;
+function panel(blob,name){try{
+  if(cur)try{URL.revokeObjectURL(cur)}catch(_){}
+  var u=cur=URL.createObjectURL(blob);
+  if(!box){box=document.createElement('div');box.id='kmdl';box.setAttribute('role','dialog');document.body.appendChild(box);}
+  var f=null;try{f=new File([blob],name,{type:blob.type||'application/octet-stream'});}catch(_){}
+  var sh=!!(f&&navigator.canShare&&navigator.canShare({files:[f]}));
+  box.innerHTML='<b>الملف جاهز: '+name.replace(/[<>&"]/g,'')+'</b><div class="hint" style="color:#5b6478;font-size:13px">إذا لم يُفتح الملف وحده، اختاري طريقة من هنا.</div><div class="r">'+(sh?'<button type="button" class="p" data-k="s">حفظ أو مشاركة</button>':'')+'<a href="'+u+'" download="'+name.replace(/"/g,'')+'" class="'+(sh?'':'p')+'">تنزيل</a><button type="button" data-k="o">فتح</button><button type="button" data-k="x">إغلاق</button></div>';
+  box.hidden=false;
+  box.onclick=function(e){var k=e.target&&e.target.dataset&&e.target.dataset.k;if(!k)return;
+    if(k==='x'){box.hidden=true;return;}
+    if(k==='o'){try{window.open(u,'_blank')||(location.href=u);}catch(_){location.href=u;}return;}
+    if(k==='s'){navigator.share({files:[f],title:name}).catch(function(){});}};
+}catch(_){}}
+function nameOf(n,t){n=n||'file';if(!/\.[a-z0-9]{2,4}$/i.test(n))n+=(/pdf/.test(t||'')?'.pdf':/zip/.test(t||'')?'.zip':/png/.test(t||'')?'.png':/jpe?g/.test(t||'')?'.jpg':'');return n;}
+var go=function(){if(window.kPdf&&kPdf.show&&!kPdf.show.__m){var o=kPdf.show;kPdf.show=function(p,name,err){var q=Promise.resolve(p);q.then(function(bl){if(bl&&bl.size)panel(bl,nameOf(name||'print','application/pdf'));},function(){});return o.call(this,q,name,err);};kPdf.show.__m=1;}};
+go();document.addEventListener('DOMContentLoaded',go);window.addEventListener('load',go);
+/* a download started by the page itself (not by a tap) is often dropped on phones: offer it too */
+var oc=HTMLAnchorElement.prototype.click;
+HTMLAnchorElement.prototype.click=function(){try{var h=this.href||'';if(this.hasAttribute('download')&&/^blob:/.test(h)&&!(box&&box.contains(this))){var nm=this.getAttribute('download')||'file';fetch(h).then(function(r){return r.blob();}).then(function(b){if(b&&b.size)panel(b,nameOf(nm,b.type));}).catch(function(){});}}catch(_){}return oc.apply(this,arguments);};
+})();</script>
+</body></html>
