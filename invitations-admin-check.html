@@ -2475,7 +2475,7 @@ function initStore(){
  $('#login-form').onsubmit=async function(e){e.preventDefault();var er=$('#l-err');er.hidden=true;try{await auth.signInWithEmailAndPassword($('#l-mail').value.trim(),$('#l-pass').value);}catch(x){er.textContent='البريد أو كلمة المرور غير صحيحة.';er.hidden=false;}};
  $('#btn-logout').onclick=function(){auth.signOut();};
 }
-function waLink(p){var d=String(p||'').replace(/\D/g,'');if(d.length<8)return '';if(d.length===8)d='222'+d;return 'https://wa.me/'+d;}
+function waLink(p){var d=String(p||'').replace(/\D/g,'');if(/^00/.test(d))d=d.slice(2);else if(d.length===9&&d[0]==='0')d=d.slice(1);if(d.length<8)return '';if(d.length===8)d='222'+d;return 'https://wa.me/'+d;}
 function stLabel(v){return (STATUS.find(function(s){return s[0]===v})||[0,'جديد'])[1];}
 function oLang(o){if(o&&(o.lang==='fr'||o.lang==='en'||o.lang==='ar'))return o.lang;return o&&o.design&&o.design.st&&o.design.st.lang==='fr'?'fr':'ar';}
 /* keep every order's pictures apart (keys of different customers can collide) */
@@ -3004,3 +3004,16 @@ var oc=HTMLAnchorElement.prototype.click;
 HTMLAnchorElement.prototype.click=function(){try{var h=this.href||'';if(this.hasAttribute('download')&&/^blob:/.test(h)&&!(box&&box.contains(this))){var nm=this.getAttribute('download')||'file';fetch(h).then(function(r){return r.blob();}).then(function(b){if(b&&b.size)panel(b,nameOf(nm,b.type));}).catch(function(){});}}catch(_){}return oc.apply(this,arguments);};
 })();</script>
 </body></html>
+<script>/* manual order: country code list for the phone (added) */
+(function(){
+var L=[['222','موريتانيا'],['221','السنغال'],['223','مالي'],['212','المغرب'],['213','الجزائر'],['216','تونس'],['218','ليبيا'],['20','مصر'],['249','السودان'],['966','السعودية'],['971','الإمارات'],['974','قطر'],['965','الكويت'],['973','البحرين'],['968','عُمان'],['962','الأردن'],['961','لبنان'],['964','العراق'],['220','غامبيا'],['224','غينيا'],['225','ساحل العاج'],['226','بوركينا فاسو'],['227','النيجر'],['229','بنين'],['228','توغو'],['233','غانا'],['234','نيجيريا'],['237','الكاميرون'],['235','تشاد'],['245','غينيا بيساو'],['33','فرنسا'],['34','إسبانيا'],['351','البرتغال'],['32','بلجيكا'],['41','سويسرا'],['49','ألمانيا'],['39','إيطاليا'],['31','هولندا'],['44','بريطانيا'],['90','تركيا'],['1','أمريكا وكندا'],['86','الصين'],['7','روسيا'],['61','أستراليا']];
+function mk(){var p=document.getElementById('o-phone');if(!p||document.getElementById('o-cc'))return;
+ var s=document.createElement('select');s.id='o-cc';s.setAttribute('aria-label','رمز البلد');s.dir='rtl';
+ s.style.cssText='display:block;width:100%;box-sizing:border-box;margin:4px 0 6px;padding:10px 12px;border:1px solid #e3dccd;border-radius:12px;font:inherit;font-size:15px;background:#fff;color:inherit';
+ s.innerHTML=L.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'  \u202A+'+c[0]+'\u202C</option>';}).join('');
+ p.parentNode.insertBefore(s,p);}
+document.addEventListener('submit',function(e){var f=e.target;if(!f||f.id!=='order-form')return;var p=document.getElementById('o-phone'),s=document.getElementById('o-cc');if(!p||!s)return;
+ var t=String(p.value||'').trim().replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c);});if(!t||/^(\+|00)/.test(t))return;
+ var d=t.replace(/\D/g,'');if(!d)return;var cc=s.value||'222';if(cc!=='222'&&cc!=='39')d=d.replace(/^0/,'');p.value='+'+cc+' '+d;},true);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mk);else mk();setTimeout(mk,800);
+})();</script>
