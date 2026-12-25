@@ -2504,7 +2504,7 @@ async function initStore(){
   $('#login-form').onsubmit=async e=>{e.preventDefault();const er=$('#l-err');er.hidden=true;try{await auth.signInWithEmailAndPassword($('#l-mail').value.trim(),$('#l-pass').value);}catch(x){er.textContent='البريد أو كلمة المرور غير صحيحة.';er.hidden=false;}};
   $('#btn-logout').onclick=()=>auth.signOut();
 }
-const waLink=p=>{let d=String(p||'').replace(/\D/g,'');if(/^00/.test(d))d=d.slice(2);else if(d.length===9&&d[0]==='0')d=d.slice(1);if(d.length<8)return '';if(d.length===8)d='222'+d;return 'https://wa.me/'+d;};
+const waLink=p=>{let d=String(p||'').replace(/\D/g,'');if(/^00/.test(d)&&d.length>10)d=d.slice(2);else if(d.length===9&&d[0]==='0')d=d.slice(1);if(d.length<8)return '';if(d.length===8)d='222'+d;return 'https://wa.me/'+d;};
 const stLabel=v=>(STATUS.find(s=>s[0]===v)||[0,'جديد'])[1];
 let view='act';var OQ='';function matchQ(o){if(!OQ)return true;var d=OQ.replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/\D/g,''),ph=String(o.phone||'').replace(/\D/g,'');return (d&&ph.indexOf(d)>-1)||String(o.client||'').toLowerCase().indexOf(OQ.toLowerCase())>-1;}document.getElementById('osearch').addEventListener('input',function(e){OQ=e.target.value.trim();renderOrders();});
 function renderOrders(){

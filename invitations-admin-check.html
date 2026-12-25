@@ -2475,7 +2475,7 @@ function initStore(){
  $('#login-form').onsubmit=async function(e){e.preventDefault();var er=$('#l-err');er.hidden=true;try{await auth.signInWithEmailAndPassword($('#l-mail').value.trim(),$('#l-pass').value);}catch(x){er.textContent='البريد أو كلمة المرور غير صحيحة.';er.hidden=false;}};
  $('#btn-logout').onclick=function(){auth.signOut();};
 }
-function waLink(p){var d=String(p||'').replace(/\D/g,'');if(/^00/.test(d))d=d.slice(2);else if(d.length===9&&d[0]==='0')d=d.slice(1);if(d.length<8)return '';if(d.length===8)d='222'+d;return 'https://wa.me/'+d;}
+function waLink(p){var d=String(p||'').replace(/\D/g,'');if(/^00/.test(d)&&d.length>10)d=d.slice(2);else if(d.length===9&&d[0]==='0')d=d.slice(1);if(d.length<8)return '';if(d.length===8)d='222'+d;return 'https://wa.me/'+d;}
 function stLabel(v){return (STATUS.find(function(s){return s[0]===v})||[0,'جديد'])[1];}
 function oLang(o){if(o&&(o.lang==='fr'||o.lang==='en'||o.lang==='ar'))return o.lang;return o&&o.design&&o.design.st&&o.design.st.lang==='fr'?'fr':'ar';}
 /* keep every order's pictures apart (keys of different customers can collide) */
