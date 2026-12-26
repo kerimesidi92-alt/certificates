@@ -366,7 +366,7 @@ var cs=d.chips.concat(d.chips,d.chips,d.chips).map(function(c){return"<span>"+c+
 var ph=(CFG&&CFG.phone)||"+222 33 86 33 82",dg=String(ph).replace(/\D/g,"");num.textContent=ph;wal.href="https://wa.me/"+dg;note.hidden=!!(CFG&&!CFG.note&&CFG.saved);if(CFG&&CFG.note)note.textContent=lang=="fr"&&CFG.notef?CFG.notef:CFG.note;
 var sp=!(CFG&&CFG.showPrices===false);ptabs.style.display=sp?"":"none";tbl.style.display=sp?"":"none";document.querySelector("#prices .sub").style.display=sp?"":"none";pmsg.hidden=sp;pmsg.style.display=sp?"none":"";if(!sp){note.hidden=true;var cm=lang=="fr"?CFG.pmsgf:CFG.pmsg;if(cm)pmsg.textContent=cm}
 var last=null;try{last=localStorage.getItem("kk_last")}catch(e){}
-if(last=="certificates-check.html"||last=="invitations-check.html"){cont.hidden=false;cont.href=last;cont.innerHTML=esc(d.cont)+" <b>"+(last=="certificates-check.html"?d.c1:d.c2)+"</b> "+(lang=="fr"?"&#8594;":"&#8592;")}else cont.hidden=true;
+if(last=="certificates.html"||last=="invitations.html"){cont.hidden=false;cont.href=last.replace(".html","-check.html");cont.innerHTML=esc(d.cont)+" <b>"+(last=="certificates.html"?d.c1:d.c2)+"</b> "+(lang=="fr"?"&#8594;":"&#8592;")}else cont.hidden=true;
 bAr.className=lang=="ar"?"on":"";bFr.className=lang=="fr"?"on":"";tCert.className=tab=="cert"?"on":"";tInv.className=tab=="inv"?"on":"";tFrm.className=tab=="frm"?"on":"";drawMocks()}
 bAr.onclick=function(){lang="ar";render()};bFr.onclick=function(){lang="fr";render()};
 tCert.onclick=function(){tab="cert";render()};tInv.onclick=function(){tab="inv";render()};tFrm.onclick=function(){tab="frm";render()};
