@@ -2513,6 +2513,29 @@ window.addEventListener('pagehide',persist);
 kvGet().then(function(v){try{if(!v)return;var o=JSON.parse(v);if(!o||!o.S||Date.now()-o.t>5184e6)return;var st=JSON.parse(o.S);if(!st||!st.tpl||!SH[st.shape])return;
  Object.keys(o.src||{}).forEach(function(k){IMGSRC[k]=o.src[k];});uid=Math.max(uid,o.uid||1);(st.imgs||[]).forEach(function(I){var k=I.key||'';if(k.indexOf('a:')===0){var aa=ASSETS[k.slice(2)];if(aa)IMGSRC[k]=aa.d;}else if(k.indexOf('v:')===0)IMGSRC[k]='';});st.sel=null;st.lang=S.lang;S=st;hist=[snap()];hpos=0;lastSaved=hist[0];build();}catch(e){}});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){render();});
+/* Test page only: warn before switching a design to a shape it was not made for */
+function shapeMis(v){try{if(window.__ADM||!S.tpl)return false;var p=TPL.filter(function(x){return x.id===S.tpl})[0];if(!p)return false;if(p.shape===v||(p.sh2||[]).indexOf(v)>-1)return false;var o=function(q){return q==='land'?'l':(q==='square'||q==='circle')?'s':'p';};var a=o(p.shape),b=o(v);return (a==='p'&&b==='l')||(a==='l'&&b!=='l');}catch(e){return false;}}
+function shMisP(p,v){if(!p||!v)return false;if(p.shape===v||(p.sh2||[]).indexOf(v)>-1)return false;var o=function(q){return q==='land'?'l':(q==='square'||q==='circle')?'s':'p';};var a=o(p.shape),b=o(v);return (a==='p'&&b==='l')||(a==='l'&&b!=='l');}
+function tplMis(id){try{if(window.__ADM)return false;var p=TPL.filter(function(x){return x.id===id})[0];if(!p||p.fit)return false;var g=TGRP.indexOf('sh:')===0?TGRP.slice(3):null;if(g&&(p.shape===g||(p.sh2||[]).indexOf(g)>-1))return false;return shMisP(p,S.shape);}catch(e){return false;}}
+var SHN={ar:{rect:'مستطيل',land:'أفقي',square:'مربع',circle:'دائرة',oval:'بيضوي',arch:'قوس',house:'بيت'},fr:{rect:'rectangle',land:'paysage',square:'carré',circle:'cercle',oval:'ovale',arch:'arche',house:'maison'}};
+function tplWarn(id){var ar=UL!=='fr',p=TPL.filter(function(x){return x.id===id})[0],cur=S.shape,toL=cur==='land',L=ar?SHN.ar:SHN.fr;
+ setTimeout(function(){[].forEach.call(document.querySelectorAll('.mk-load'),function(x){x.hidden=true;});},0);
+ var old=document.getElementById('shwarn');if(old)old.remove();
+ var d=document.createElement('div');d.id='shwarn';d.setAttribute('role','dialog');d.dir=ar?'rtl':'ltr';
+ d.innerHTML='<div class="shw-box"><h3>'+(ar?'هذا التصميم غير مجهز للشكل '+L[cur]:'Ce modèle n\'est pas prévu pour la forme '+L[cur])+'</h3><p>'+(ar?(toL?'التصميم مرسوم بالطول، وفي الشكل الأفقي تتداخل الكتابة ويُقصّ جزء من الصورة.':'التصميم مرسوم بالعرض، وفي هذا الشكل تتداخل الكتابة ويُقصّ جزء من الصورة.'):'Le texte va se chevaucher et une partie de l\'image sera coupée.')+'</p><button type="button" data-shw="own" class="shw-main">'+(ar?'استعمله بشكله الأصلي ('+L[p.shape]+')':'L\'utiliser dans sa forme ('+L[p.shape]+')')+'</button><button type="button" data-shw="go">'+(ar?'أكمل بالشكل '+L[cur]:'Continuer en '+L[cur])+'</button><button type="button" data-shw="no">'+(ar?'إلغاء':'Annuler')+'</button></div>';
+ d.addEventListener('click',function(e){var b=e.target.closest('[data-shw]');if(!b){if(e.target===d)d.remove();return;}var a=b.dataset.shw;d.remove();if(a==='no')return;
+  var tb=document.querySelector('#ctl [data-tpl="'+id+'"]');window.__tpOK=1;try{if(tb)tb.click();}finally{window.__tpOK=0;}
+  if(a==='own'){var sb=document.querySelector('[data-k="shape"][data-v="'+p.shape+'"]');window.__shOK=1;try{if(sb)sb.click();}finally{window.__shOK=0;}}});
+ document.body.appendChild(d);var f=d.querySelector('.shw-main');if(f)f.focus();}
+function shapeWarn(v){var ar=UL!=='fr',p=TPL.filter(function(x){return x.id===S.tpl})[0],toL=v==='land';
+ var old=document.getElementById('shwarn');if(old)old.remove();
+ var d=document.createElement('div');d.id='shwarn';d.setAttribute('role','dialog');d.dir=ar?'rtl':'ltr';
+ d.innerHTML='<div class="shw-box"><h3>'+(ar?'هذا التصميم غير مجهز لهذا الشكل':'Ce modèle n\'est pas prévu pour cette forme')+'</h3><p>'+(ar?(toL?'التصميم مرسوم بالطول، وفي الشكل الأفقي تتداخل الكتابة ويُقصّ جزء من الصورة.':'التصميم مرسوم بالعرض، وفي هذا الشكل تتداخل الكتابة ويُقصّ جزء من الصورة.'):'Le texte va se chevaucher et une partie de l\'image sera coupée.')+'</p><button type="button" data-shw="pick" class="shw-main">'+(ar?'اختر تصميماً مجهزاً لهذا الشكل':'Choisir un modèle pour cette forme')+'</button><button type="button" data-shw="go">'+(ar?'أكمل بهذا التصميم':'Continuer avec ce modèle')+'</button><button type="button" data-shw="no">'+(ar?'إلغاء':'Annuler')+'</button></div>';
+ d.addEventListener('click',function(e){var b=e.target.closest('[data-shw]');if(!b){if(e.target===d)d.remove();return;}var a=b.dataset.shw;d.remove();if(a==='no')return;
+  var sb=document.querySelector('[data-k="shape"][data-v="'+v+'"]');window.__shOK=1;try{if(sb)sb.click();}finally{window.__shOK=0;}
+  if(a==='pick'){TGRP='sh:'+v;S.tab='theme';S.sel=null;build();window.scrollTo(0,0);}});
+ document.body.appendChild(d);var f=d.querySelector('.shw-main');if(f)f.focus();}
+
 })();
 </script>
 
@@ -2628,30 +2651,7 @@ document.addEventListener('touchstart',function(){},{passive:true});
 document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('button,.btn,.opt,.pill,.theme,.sw,.mk-vid,[role=button]');if(!b||b.closest('#card,#cert,#layer,#cpk canvas')||b.disabled)return;b.classList.add('mk-tap');setTimeout(function(){b.classList.remove('mk-tap')},220)},true);
 })();
 </script><script>/* copies: 0 or empty goes back to 1 */document.addEventListener('change',function(e){var t=e.target;if(!t||(t.id!=='c-qty'&&t.id!=='qty'))return;var q=parseInt(t.value,10);if(!(q>=1)){t.value='1';t.dispatchEvent(new Event('input',{bubbles:true}));}},true);</script><script>/* our designs: fetch their data ahead, one at a time, once their folder is on screen */(function(){if(typeof buildCtl!=='function'||typeof fetchCfg!=='function')return;var F=fetchCfg,P={},q=[],busy=0;fetchCfg=function(id){return P[id]?P[id].then(function(){return F(id);},function(){return F(id);}):F(id);};function next(){if(busy||!q.length)return;var id=q.shift();if(P[id]){next();return;}busy=1;P[id]=F(id).then(function(){},function(e){delete P[id];});P[id].then(function(){busy=0;setTimeout(next,80);});}var B=buildCtl;buildCtl=function(){var r=B.apply(this,arguments);setTimeout(function(){if(!window.__fdb)return;[].forEach.call(document.querySelectorAll('#ctl [data-pub]'),function(e){var id=e.getAttribute('data-pub');if(id&&!P[id]&&q.indexOf(id)<0)q.push(id);});next();},400);return r;};})();</script><style>.ord .f:has(.kph),.ord .f:has(#o-name){grid-column:1/-1}.fold[data-ogrp="_mono"]>div:first-child{display:flex!important;align-items:center;justify-content:center;direction:ltr}</style>
-<script>
-/* Test page only: warn before switching a design to a shape it was not made for */
-function shapeMis(v){try{if(window.__ADM||!S.tpl)return false;var p=TPL.filter(function(x){return x.id===S.tpl})[0];if(!p)return false;if(p.shape===v||(p.sh2||[]).indexOf(v)>-1)return false;var o=function(q){return q==='land'?'l':(q==='square'||q==='circle')?'s':'p';};var a=o(p.shape),b=o(v);return (a==='p'&&b==='l')||(a==='l'&&b!=='l');}catch(e){return false;}}
-function shMisP(p,v){if(!p||!v)return false;if(p.shape===v||(p.sh2||[]).indexOf(v)>-1)return false;var o=function(q){return q==='land'?'l':(q==='square'||q==='circle')?'s':'p';};var a=o(p.shape),b=o(v);return (a==='p'&&b==='l')||(a==='l'&&b!=='l');}
-function tplMis(id){try{if(window.__ADM)return false;var p=TPL.filter(function(x){return x.id===id})[0];if(!p||p.fit)return false;var g=TGRP.indexOf('sh:')===0?TGRP.slice(3):null;if(g&&(p.shape===g||(p.sh2||[]).indexOf(g)>-1))return false;return shMisP(p,S.shape);}catch(e){return false;}}
-var SHN={ar:{rect:'مستطيل',land:'أفقي',square:'مربع',circle:'دائرة',oval:'بيضوي',arch:'قوس',house:'بيت'},fr:{rect:'rectangle',land:'paysage',square:'carré',circle:'cercle',oval:'ovale',arch:'arche',house:'maison'}};
-function tplWarn(id){var ar=UL!=='fr',p=TPL.filter(function(x){return x.id===id})[0],cur=S.shape,toL=cur==='land',L=ar?SHN.ar:SHN.fr;
- setTimeout(function(){[].forEach.call(document.querySelectorAll('.mk-load'),function(x){x.hidden=true;});},0);
- var old=document.getElementById('shwarn');if(old)old.remove();
- var d=document.createElement('div');d.id='shwarn';d.setAttribute('role','dialog');d.dir=ar?'rtl':'ltr';
- d.innerHTML='<div class="shw-box"><h3>'+(ar?'هذا التصميم غير مجهز للشكل '+L[cur]:'Ce modèle n\'est pas prévu pour la forme '+L[cur])+'</h3><p>'+(ar?(toL?'التصميم مرسوم بالطول، وفي الشكل الأفقي تتداخل الكتابة ويُقصّ جزء من الصورة.':'التصميم مرسوم بالعرض، وفي هذا الشكل تتداخل الكتابة ويُقصّ جزء من الصورة.'):'Le texte va se chevaucher et une partie de l\'image sera coupée.')+'</p><button type="button" data-shw="own" class="shw-main">'+(ar?'استعمله بشكله الأصلي ('+L[p.shape]+')':'L\'utiliser dans sa forme ('+L[p.shape]+')')+'</button><button type="button" data-shw="go">'+(ar?'أكمل بالشكل '+L[cur]:'Continuer en '+L[cur])+'</button><button type="button" data-shw="no">'+(ar?'إلغاء':'Annuler')+'</button></div>';
- d.addEventListener('click',function(e){var b=e.target.closest('[data-shw]');if(!b){if(e.target===d)d.remove();return;}var a=b.dataset.shw;d.remove();if(a==='no')return;
-  var tb=document.querySelector('#ctl [data-tpl="'+id+'"]');window.__tpOK=1;try{if(tb)tb.click();}finally{window.__tpOK=0;}
-  if(a==='own'){var sb=document.querySelector('[data-k="shape"][data-v="'+p.shape+'"]');window.__shOK=1;try{if(sb)sb.click();}finally{window.__shOK=0;}}});
- document.body.appendChild(d);var f=d.querySelector('.shw-main');if(f)f.focus();}
-function shapeWarn(v){var ar=UL!=='fr',p=TPL.filter(function(x){return x.id===S.tpl})[0],toL=v==='land';
- var old=document.getElementById('shwarn');if(old)old.remove();
- var d=document.createElement('div');d.id='shwarn';d.setAttribute('role','dialog');d.dir=ar?'rtl':'ltr';
- d.innerHTML='<div class="shw-box"><h3>'+(ar?'هذا التصميم غير مجهز لهذا الشكل':'Ce modèle n\'est pas prévu pour cette forme')+'</h3><p>'+(ar?(toL?'التصميم مرسوم بالطول، وفي الشكل الأفقي تتداخل الكتابة ويُقصّ جزء من الصورة.':'التصميم مرسوم بالعرض، وفي هذا الشكل تتداخل الكتابة ويُقصّ جزء من الصورة.'):'Le texte va se chevaucher et une partie de l\'image sera coupée.')+'</p><button type="button" data-shw="pick" class="shw-main">'+(ar?'اختر تصميماً مجهزاً لهذا الشكل':'Choisir un modèle pour cette forme')+'</button><button type="button" data-shw="go">'+(ar?'أكمل بهذا التصميم':'Continuer avec ce modèle')+'</button><button type="button" data-shw="no">'+(ar?'إلغاء':'Annuler')+'</button></div>';
- d.addEventListener('click',function(e){var b=e.target.closest('[data-shw]');if(!b){if(e.target===d)d.remove();return;}var a=b.dataset.shw;d.remove();if(a==='no')return;
-  var sb=document.querySelector('[data-k="shape"][data-v="'+v+'"]');window.__shOK=1;try{if(sb)sb.click();}finally{window.__shOK=0;}
-  if(a==='pick'){TGRP='sh:'+v;S.tab='theme';S.sel=null;build();window.scrollTo(0,0);}});
- document.body.appendChild(d);var f=d.querySelector('.shw-main');if(f)f.focus();}
-</script>
+
 <style>
 #shwarn{position:fixed;inset:0;z-index:9999;background:rgba(20,32,63,.35);display:flex;align-items:center;justify-content:center;padding:16px}
 #shwarn .shw-box{background:#fff;color:#14203f;border-radius:16px;max-width:360px;width:100%;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.2);font-family:inherit;text-align:center}
