@@ -1568,7 +1568,7 @@ function drawSlices0(x,im,tw,th){
 }
 function drawSlices(x,im,tw,th){
   const sw=im.naturalWidth,sh=im.naturalHeight;
-  if(true||!(sw>sh&&th>tw)){drawSlices0(x,im,tw,th);return;}
+  if(!(sw>sh&&th>tw)){drawSlices0(x,im,tw,th);return;}
   /* landscape -> portrait: keep both side arts (small, undistorted), fill the middle with plain paper */
   x.imageSmoothingQuality='high';
   const K=document.createElement('canvas');K.width=sw;K.height=sh;const kx=K.getContext('2d',{willReadFrequently:true});kx.drawImage(im,0,0);
